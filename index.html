@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>投資工具互動研究室｜股票、債券、期貨、選擇權動態視覺化指南</title>
+  <meta name="description" content="以會動的圖解與即時金融模擬器，深入研究股票、債券、期貨、選擇權的運作原理、槓桿風險與總經事件反應。支援台美股市雙制與紅綠配色即時切換。">
+  <link rel="stylesheet" href="./shared/theme.css">
+  <style>
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+      gap: 24px;
+      align-items: stretch;
+      margin-top: 22px;
+    }
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .preview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .preview-sub {
+      font-size: 0.88rem;
+      color: var(--ink-2);
+      margin: 4px 0 0;
+    }
+    .sparkline-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .sparkline-caption {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .trait-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .trait-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+    .trait-item span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .trait-item strong {
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+    .scenario-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .scenario-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .path-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .path-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color var(--transition-fast), transform var(--transition-fast);
+    }
+    .path-step:hover {
+      text-decoration: none;
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .path-num {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .path-name {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .path-note {
+      font-size: 0.82rem;
+      color: var(--ink-2);
+      margin: 0;
+    }
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .roadmap-note {
+      font-size: 0.88rem;
+      color: var(--ink-2);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .path-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 560px) {
+      .path-strip {
+        grid-template-columns: 1fr;
+      }
+      .trait-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="site-nav-mount"></div>
+
+  <main>
+    <!-- Hero Section with Live Interactive Spectrum -->
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">Interactive Investment Research Lab</span>
+        <h1>看懂金融工具的動態本質：從現貨複利到槓桿避險</h1>
+        <p class="hero-lead">
+          每一項投資工具都有獨特的「風險報酬幾何形狀」。點擊下方光譜上的任一工具節點，或切換總經情境，直接觀察<strong>股票、債券、期貨、選擇權</strong>如何對市場變動做出完全不同的動態反應。
+        </p>
+
+        <div class="hero-grid">
+          <div class="stage-panel">
+            <div class="stage-header">
+              <h2 class="stage-title">四大資產風險 × 報酬動態光譜（點擊節點切換焦點）</h2>
+              <div class="legend-inline">
+                <span class="legend-item"><span class="legend-dot" style="background: var(--accent)"></span>低槓桿／固定收益</span>
+                <span class="legend-item"><span class="legend-dot" style="background: var(--gold)"></span>高槓桿／非線性</span>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="spectrum-canvas" aria-label="四大投資工具風險報酬動態光譜"></canvas>
+            </div>
+            <div class="scenario-bar">
+              <span class="scenario-label">一鍵情境模擬反應：</span>
+              <div class="seg-group" id="hero-scenario-btns" role="group" aria-label="快速總經情境">
+                <button type="button" class="seg-btn active" data-scene="base">基準常態</button>
+                <button type="button" class="seg-btn" data-scene="hike">央行突然升息 +1%</button>
+                <button type="button" class="seg-btn" data-scene="bull">多頭牛市 +15%</button>
+                <button type="button" class="seg-btn" data-scene="crash">黑天鵝急跌 -20%</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="preview-card" id="hero-preview-panel" aria-live="polite">
+            <div>
+              <div class="preview-head">
+                <div>
+                  <span class="topic-badge" id="pv-badge">Equities</span>
+                  <h2 id="pv-title" style="margin-top: 6px; margin-bottom: 2px;">股票（Stocks &amp; ETF）</h2>
+                  <p class="preview-sub" id="pv-sub">企業所有權、盤口撮合、複利雪球與估值天平</p>
+                </div>
+              </div>
+
+              <div class="sparkline-box" style="margin-top: 14px;">
+                <div class="sparkline-caption">
+                  <span id="pv-curve-title">動態損益特徵曲線示意</span>
+                  <span class="num" id="pv-scene-impact">情境反應：基準</span>
+                </div>
+                <canvas id="preview-sparkline" aria-label="損益曲線特徵動畫"></canvas>
+              </div>
+
+              <div class="trait-list" style="margin-top: 14px;">
+                <div class="trait-item">
+                  <span>槓桿與結構</span>
+                  <strong id="pv-leverage">1x（融資約 2.5x）</strong>
+                </div>
+                <div class="trait-item">
+                  <span>適合持有週期</span>
+                  <strong id="pv-horizon">中長期（3–30 年）</strong>
+                </div>
+                <div class="trait-item">
+                  <span>台股代表標的</span>
+                  <strong id="pv-tw">台積電 (2330) / 0050</strong>
+                </div>
+                <div class="trait-item">
+                  <span>美股代表標的</span>
+                  <strong id="pv-us">AAPL / S&amp;P 500 (SPY)</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row" style="justify-content: space-between; align-items: center;">
+              <a id="pv-cta" href="./topics/stocks/index.html" class="btn btn-primary" style="width: 100%;">進入完整互動分頁 →</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Topic Directory (Driven by shared/topics.js) -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">EXPLORE BY INSTRUMENT</span>
+            <h2>研究主題導覽地圖</h2>
+            <p class="section-desc">支援依商品屬性篩選；所有主題皆兼顧台股與美股範例，並可於上方隨時切換紅漲綠跌或綠漲紅跌配色。</p>
+          </div>
+          <div class="filter-bar" id="topic-filter-bar" role="group" aria-label="主題分類篩選"></div>
+        </div>
+
+        <div class="topic-grid" id="live-topic-grid"></div>
+      </div>
+    </section>
+
+    <!-- Recommended Learning Path -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">SUGGESTED LEARNING PATH</span>
+            <h2>循序漸進建議學習路線</h2>
+            <p class="section-desc">建議依序先掌握沒有槓桿與到期日壓力的現貨與債券，再進入有保證金追繳機制的期貨與非線性的選擇權，最後到沙盒進行跨商品實戰對照。</p>
+          </div>
+        </div>
+
+        <div class="path-strip">
+          <a class="path-step" href="./topics/stocks/index.html">
+            <span class="path-num">STEP 01</span>
+            <span class="path-name">股票（Stocks）</span>
+            <p class="path-note">建立報價撮合、長期複利雪球與 EPS × P/E 估值觀念。</p>
+          </a>
+          <a class="path-step" href="./topics/bonds/index.html">
+            <span class="path-num">STEP 02</span>
+            <span class="path-name">債券（Bonds）</span>
+            <p class="path-note">理解固定票息、利率與債價反向關係，以及長短債存續期間。</p>
+          </a>
+          <a class="path-step" href="./topics/futures/index.html">
+            <span class="path-num">STEP 03</span>
+            <span class="path-name">期貨（Futures）</span>
+            <p class="path-note">認識每日洗價制度、高槓桿保證金維持率與斷頭風險邊界。</p>
+          </a>
+          <a class="path-step" href="./topics/options/index.html">
+            <span class="path-num">STEP 04</span>
+            <span class="path-name">選擇權（Options）</span>
+            <p class="path-note">掌握非對稱損益曲線、時間價值耗損（Theta）與波動率效應。</p>
+          </a>
+          <a class="path-step" href="./sandbox/index.html">
+            <span class="path-num">STEP 05</span>
+            <span class="path-name">跨商品總經沙盒</span>
+            <p class="path-note">同額本金面對升息、閃崩、橫盤與降息，親眼看四種資產的表現差距。</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Extensible Architecture Roadmap -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">EXTENSIBLE ARCHITECTURE</span>
+            <h2>未來擴充主題預告區</h2>
+            <p class="section-desc">網站採用資料驅動的模組化架構，未來新增主題時不需改動導覽與比較邏輯，即可無縫加入全站。</p>
+          </div>
+        </div>
+
+        <div class="roadmap-note">
+          <strong>擴充機制說明：</strong> 只要複製 <code>topics/_template/index.html</code> 建立新分頁，並在 <code>shared/topics.js</code> 註冊新主題（將 <code>status</code> 設為 <code>live</code>），首頁地圖、頂部導覽、上下頁切換與跨商品比較雷達圖都會自動更新。
+        </div>
+
+        <div class="topic-grid" id="planned-topic-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="./shared/topics.js"></script>
+  <script src="./shared/prefs.js"></script>
+  <script src="./shared/nav.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      window.InvestNav.init({ activeId: 'home', basePath: '.' });
+
+      var catalog = window.INVEST_CATALOG;
+      var prefs = window.InvestPrefs;
+
+      var ASSET_NODES = [
+        {
+          id: 'bonds',
+          label: '債券 Bonds',
+          baseX: 0.16,
+          baseY: 0.76,
+          r: 21,
+          tone: 'accent',
+          curveTitle: '債價隨市場利率變動（反向凸性）',
+          reactions: {
+            base:  { dx: 0,     dy: 0,     tag: '基準',     val: '4.0% 年化票息' },
+            hike:  { dx: 0.02,  dy: 0.10,  tag: '-11.5%',  val: '升息壓低長債價格', sentiment: 'down' },
+            bull:  { dx: -0.01, dy: -0.03, tag: '+1.2%',   val: '穩健領息波動小', sentiment: 'up' },
+            crash: { dx: -0.02, dy: -0.14, tag: '+11.8%',  val: '避險資金＋降息預期', sentiment: 'up' }
+          }
+        },
+        {
+          id: 'stocks',
+          label: '股票 Stocks',
+          baseX: 0.40,
+          baseY: 0.54,
+          r: 24,
+          tone: 'accent',
+          curveTitle: '線性持股損益 + 長期複利斜率',
+          reactions: {
+            base:  { dx: 0,     dy: 0,     tag: '基準',     val: '1x 現貨隨企業成長' },
+            hike:  { dx: 0.03,  dy: 0.12,  tag: '-8.0%',   val: '高估值面臨折現壓縮', sentiment: 'down' },
+            bull:  { dx: 0.01,  dy: -0.12, tag: '+15.0%',  val: '順勢享有完整漲幅', sentiment: 'up' },
+            crash: { dx: 0.04,  dy: 0.18,  tag: '-20.0%',  val: '帳面回撤但無追繳斷頭', sentiment: 'down' }
+          }
+        },
+        {
+          id: 'options',
+          label: '選擇權 Options',
+          baseX: 0.63,
+          baseY: 0.36,
+          r: 23,
+          tone: 'gold',
+          curveTitle: '非對稱凸性曲線（下檔鎖定、上檔加速）',
+          reactions: {
+            base:  { dx: 0,     dy: 0,     tag: '基準',     val: '權利金時間價值衰減' },
+            hike:  { dx: 0.01,  dy: 0.08,  tag: '-35%',    val: '方向錯邊權利金縮水', sentiment: 'down' },
+            bull:  { dx: -0.01, dy: -0.13, tag: '+145%',   val: 'Buy Call 凸性放大', sentiment: 'up' },
+            crash: { dx: -0.02, dy: -0.14, tag: '+220%',   val: 'Buy Put 避險與IV雙爆發', sentiment: 'up' }
+          }
+        },
+        {
+          id: 'futures',
+          label: '期貨 Futures',
+          baseX: 0.87,
+          baseY: 0.24,
+          r: 25,
+          tone: 'gold',
+          curveTitle: '高槓桿線性斜率（5x–20x 放大盈虧）',
+          reactions: {
+            base:  { dx: 0,     dy: 0,     tag: '基準',     val: '每日洗價＋保證金制度' },
+            hike:  { dx: 0.01,  dy: 0.22,  tag: '-40%',    val: '5x 槓桿多單逼近維持率', sentiment: 'down' },
+            bull:  { dx: 0.01,  dy: -0.08, tag: '+75%',    val: '保證金報酬率倍數放大', sentiment: 'up' },
+            crash: { dx: 0.02,  dy: 0.44,  tag: '斷頭平倉', val: '劇烈跌勢觸發強制砍倉', sentiment: 'down' }
+          }
+        }
+      ];
+
+      var selectedAssetId = 'stocks';
+      var activeScenario = 'base';
+      var activeFilter = 'all';
+
+      // Smooth animated positions per node
+      var animState = {};
+      ASSET_NODES.forEach(function (n) {
+        animState[n.id] = { x: n.baseX, y: n.baseY, targetX: n.baseX, targetY: n.baseY };
+      });
+
+      var spectrumCanvas = document.getElementById('spectrum-canvas');
+      var sparkCanvas = document.getElementById('preview-sparkline');
+      var nodeScreenCoords = [];
+      var tick = 0;
+
+      function setScenario(scene) {
+        activeScenario = scene;
+        ASSET_NODES.forEach(function (n) {
+          var rx = n.reactions[scene] || n.reactions.base;
+          animState[n.id].targetX = Math.max(0.10, Math.min(0.90, n.baseX + rx.dx));
+          animState[n.id].targetY = Math.max(0.14, Math.min(0.84, n.baseY + rx.dy));
+        });
+        var btns = document.querySelectorAll('#hero-scenario-btns .seg-btn');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle('active', btns[i].getAttribute('data-scene') === scene);
+        }
+        updatePreviewPanel();
+      }
+
+      function updatePreviewPanel() {
+        var topic = catalog.getById(selectedAssetId);
+        var node = ASSET_NODES.filter(function (n) { return n.id === selectedAssetId; })[0];
+        if (!topic || !node) return;
+        var rx = node.reactions[activeScenario] || node.reactions.base;
+
+        document.getElementById('pv-badge').textContent = topic.enTitle;
+        document.getElementById('pv-title').textContent = topic.title;
+        document.getElementById('pv-sub').textContent = topic.subtitle;
+        document.getElementById('pv-curve-title').textContent = node.curveTitle;
+        var imp = document.getElementById('pv-scene-impact');
+        imp.textContent = '情境反應：' + rx.tag + '（' + rx.val + '）';
+        imp.className = 'num ' + (rx.sentiment === 'up' ? 'up-text' : (rx.sentiment === 'down' ? 'down-text' : ''));
+
+        document.getElementById('pv-leverage').textContent = topic.leverageLabel;
+        document.getElementById('pv-horizon').textContent = topic.horizon;
+        document.getElementById('pv-tw').textContent = topic.examples.tw;
+        document.getElementById('pv-us').textContent = topic.examples.us;
+        document.getElementById('pv-cta').href = './' + topic.path;
+        document.getElementById('pv-cta').textContent = '進入「' + topic.shortTitle + '」完整互動分頁 →';
+      }
+
+      function drawSpectrum() {
+        var info = prefs.setupHiDPICanvas(spectrumCanvas, 340);
+        if (!info) return;
+        var ctx = info.ctx;
+        var w = info.width;
+        var h = info.height;
+        var pal = prefs.getPalette();
+        var isCompact = w < 480;
+        var rScale = isCompact ? 0.72 : 1;
+
+        ctx.clearRect(0, 0, w, h);
+
+        var pad = { left: isCompact ? 42 : 54, right: isCompact ? 24 : 34, top: 30, bottom: 46 };
+        var plotW = w - pad.left - pad.right;
+        var plotH = h - pad.top - pad.bottom;
+
+        // Subtle quadrant lines
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+        for (var g = 1; g <= 3; g++) {
+          var gx = pad.left + plotW * (g / 4);
+          var gy = pad.top + plotH * (g / 4);
+          ctx.beginPath(); ctx.moveTo(gx, pad.top); ctx.lineTo(gx, pad.top + plotH); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(pad.left + plotW, gy); ctx.stroke();
+        }
+
+        // Axes
+        ctx.strokeStyle = pal.axis;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = pal.muted;
+        ctx.font = (isCompact ? '11px' : '12px') + ' "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('風險波動度 ／ 槓桿與結構複雜度 →', pad.left + plotW / 2, h - 12);
+
+        ctx.save();
+        ctx.translate(isCompact ? 14 : 18, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('短中期報酬彈性 →', 0, 0);
+        ctx.restore();
+
+        // Diagonal sweet-spot guide line
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = pal.border;
+        ctx.beginPath();
+        ctx.moveTo(pad.left + plotW * 0.12, pad.top + plotH * 0.84);
+        ctx.lineTo(pad.left + plotW * 0.88, pad.top + plotH * 0.16);
+        ctx.stroke();
+        ctx.restore();
+
+        nodeScreenCoords = [];
+
+        ASSET_NODES.forEach(function (n, idx) {
+          var st = animState[n.id];
+          st.x += (st.targetX - st.x) * 0.12;
+          st.y += (st.targetY - st.y) * 0.12;
+
+          var cx = pad.left + st.x * plotW;
+          var cy = pad.top + st.y * plotH;
+          var pulse = prefs.prefersReducedMotion() ? 0 : Math.sin(tick * 0.045 + idx * 1.4) * 2.0 * rScale;
+          var isSel = n.id === selectedAssetId;
+          var radius = n.r * rScale + (isSel ? 4 * rScale : 0) + (isSel ? pulse : 0);
+          var baseColor = n.tone === 'gold' ? pal.gold : pal.accent;
+
+          nodeScreenCoords.push({ id: n.id, x: cx, y: cy, r: radius + 10 });
+
+          // Anchor shadow line when shifted in a scenario
+          var homeX = pad.left + n.baseX * plotW;
+          var homeY = pad.top + n.baseY * plotH;
+          if (Math.hypot(cx - homeX, cy - homeY) > 4) {
+            ctx.save();
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = pal.muted;
+            ctx.beginPath();
+            ctx.moveTo(homeX, homeY);
+            ctx.lineTo(cx, cy);
+            ctx.stroke();
+            ctx.fillStyle = pal.muted;
+            ctx.beginPath();
+            ctx.arc(homeX, homeY, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Selection halo
+          if (isSel) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius + 6 * rScale, 0, Math.PI * 2);
+            ctx.fillStyle = n.tone === 'gold' ? pal.goldSoft : pal.accentSoft;
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = baseColor;
+            ctx.stroke();
+          }
+
+          // Node circle
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.fillStyle = isSel ? baseColor : pal.surface;
+          ctx.fill();
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = baseColor;
+          ctx.stroke();
+
+          // Node short glyph
+          ctx.fillStyle = isSel ? '#FFFFFF' : pal.ink;
+          ctx.font = '700 ' + (isCompact ? '10px' : '12px') + ' "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(n.label.split(' ')[0], cx, cy);
+
+          // Label beneath (use concise Chinese label on narrow mobile screens to guarantee zero overlap)
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillStyle = pal.ink;
+          ctx.font = (isSel ? '700 ' : '500 ') + (isCompact ? '11px' : '12px') + ' "Noto Sans TC", sans-serif';
+          var displayLabel = isCompact ? n.label.split(' ')[0] : n.label;
+          ctx.fillText(displayLabel, cx, cy + radius + 15);
+
+          // Scenario reaction badge
+          if (activeScenario !== 'base') {
+            var rx = n.reactions[activeScenario];
+            var badgeColor = rx.sentiment === 'up' ? pal.up : pal.down;
+            ctx.fillStyle = badgeColor;
+            ctx.font = '700 ' + (isCompact ? '10px' : '11px') + ' "JetBrains Mono", monospace';
+            ctx.fillText(rx.tag, cx, cy - radius - 8);
+          }
+        });
+      }
+
+      function drawSparkline() {
+        var info = prefs.setupHiDPICanvas(sparkCanvas, 118);
+        if (!info) return;
+        var ctx = info.ctx;
+        var w = info.width;
+        var h = info.height;
+        var pal = prefs.getPalette();
+        ctx.clearRect(0, 0, w, h);
+
+        var padX = 16;
+        var midY = h * 0.56;
+        var spanW = w - padX * 2;
+        var phase = prefs.prefersReducedMotion() ? 1 : (0.5 + 0.5 * Math.sin(tick * 0.05));
+
+        // Zero baseline
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX, midY);
+        ctx.lineTo(w - padX, midY);
+        ctx.stroke();
+
+        // Draw characteristic curve depending on selectedAssetId
+        ctx.beginPath();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = (selectedAssetId === 'futures' || selectedAssetId === 'options') ? pal.gold : pal.accent;
+
+        var steps = 60;
+        for (var i = 0; i <= steps; i++) {
+          var t = i / steps; // 0..1 price X
+          var x = padX + t * spanW;
+          var yVal = 0; // -1..+1
+          if (selectedAssetId === 'stocks') {
+            yVal = (t - 0.5) * 1.1;
+          } else if (selectedAssetId === 'bonds') {
+            // Convex downward against rising yield
+            yVal = (0.5 - t) * 0.9 + Math.pow(0.5 - t, 2) * 0.45;
+          } else if (selectedAssetId === 'futures') {
+            yVal = Math.max(-0.92, Math.min(0.95, (t - 0.5) * 2.1));
+          } else if (selectedAssetId === 'options') {
+            var intrinsic = Math.max(0, t - 0.52) * 2.0 - 0.28;
+            var smooth = 0.14 * Math.exp(-Math.pow((t - 0.52) * 4, 2)) * (1 - phase * 0.65);
+            yVal = intrinsic + smooth;
+          }
+          var py = midY - yVal * (h * 0.36);
+          if (i === 0) ctx.moveTo(x, py);
+          else ctx.lineTo(x, py);
+        }
+        ctx.stroke();
+
+        // Moving dot marker showing live motion
+        var dotT = 0.25 + 0.55 * phase;
+        var dotX = padX + dotT * spanW;
+        var dotYVal = 0;
+        if (selectedAssetId === 'stocks') dotYVal = (dotT - 0.5) * 1.1;
+        else if (selectedAssetId === 'bonds') dotYVal = (0.5 - dotT) * 0.9 + Math.pow(0.5 - dotT, 2) * 0.45;
+        else if (selectedAssetId === 'futures') dotYVal = Math.max(-0.92, Math.min(0.95, (dotT - 0.5) * 2.1));
+        else if (selectedAssetId === 'options') {
+          dotYVal = Math.max(0, dotT - 0.52) * 2.0 - 0.28 + 0.14 * Math.exp(-Math.pow((dotT - 0.52) * 4, 2)) * (1 - phase * 0.65);
+        }
+        var dotY = midY - dotYVal * (h * 0.36);
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = dotYVal >= 0 ? pal.up : pal.down;
+        ctx.fill();
+      }
+
+      function animate() {
+        tick++;
+        drawSpectrum();
+        drawSparkline();
+        if (!prefs.prefersReducedMotion()) {
+          window.requestAnimationFrame(animate);
+        }
+      }
+
+      // Pointer selection on Spectrum Canvas
+      spectrumCanvas.addEventListener('click', function (ev) {
+        var rect = spectrumCanvas.getBoundingClientRect();
+        var mx = ev.clientX - rect.left;
+        var my = ev.clientY - rect.top;
+        for (var i = 0; i < nodeScreenCoords.length; i++) {
+          var nc = nodeScreenCoords[i];
+          if (Math.hypot(mx - nc.x, my - nc.y) <= nc.r) {
+            selectedAssetId = nc.id;
+            updatePreviewPanel();
+            if (prefs.prefersReducedMotion()) { drawSpectrum(); drawSparkline(); }
+            break;
+          }
+        }
+      });
+
+      spectrumCanvas.addEventListener('mousemove', function (ev) {
+        var rect = spectrumCanvas.getBoundingClientRect();
+        var mx = ev.clientX - rect.left;
+        var my = ev.clientY - rect.top;
+        var hit = false;
+        for (var i = 0; i < nodeScreenCoords.length; i++) {
+          var nc = nodeScreenCoords[i];
+          if (Math.hypot(mx - nc.x, my - nc.y) <= nc.r) {
+            hit = true;
+            break;
+          }
+        }
+        spectrumCanvas.style.cursor = hit ? 'pointer' : 'default';
+      });
+
+      document.getElementById('hero-scenario-btns').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-scene]');
+        if (!btn) return;
+        setScenario(btn.getAttribute('data-scene'));
+        if (prefs.prefersReducedMotion()) { drawSpectrum(); drawSparkline(); }
+      });
+
+      // Render Filter Bar & Topic Cards
+      function renderFilterBar() {
+        var bar = document.getElementById('topic-filter-bar');
+        bar.innerHTML = catalog.categories.map(function (cat) {
+          var cls = 'seg-btn' + (cat.id === activeFilter ? ' active' : '');
+          return '<button type="button" class="' + cls + '" data-cat="' + cat.id + '">' + cat.label + '</button>';
+        }).join('');
+      }
+
+      function renderTopicCards() {
+        var liveGrid = document.getElementById('live-topic-grid');
+        var list = catalog.getLiveTopics().filter(function (t) {
+          return activeFilter === 'all' || t.category === activeFilter;
+        });
+        liveGrid.innerHTML = list.map(function (t) {
+          var pills = (t.tags || []).map(function (tg) {
+            return '<span class="mini-pill">' + tg + '</span>';
+          }).join('');
+          return (
+            '<a class="topic-card" href="./' + t.path + '">' +
+              '<div>' +
+                '<div class="topic-card-top">' +
+                  '<span class="topic-badge">' + t.enTitle + '</span>' +
+                  '<span class="muted-text num" style="font-size:0.78rem;">' + t.leverageLabel + '</span>' +
+                '</div>' +
+                '<h3>' + t.title + '</h3>' +
+                '<p>' + t.summary + '</p>' +
+              '</div>' +
+              '<div>' +
+                '<div class="topic-card-meta">' + pills + '</div>' +
+                '<div class="topic-card-foot">' +
+                  '<span>' + t.examples.tw.split('/')[0].trim() + ' ・ ' + t.examples.us.split('/')[0].trim() + '</span>' +
+                  '<span>開始互動研究 →</span>' +
+                '</div>' +
+              '</div>' +
+            '</a>'
+          );
+        }).join('');
+
+        var plannedGrid = document.getElementById('planned-topic-grid');
+        var planned = catalog.getPlannedTopics();
+        plannedGrid.innerHTML = planned.map(function (t) {
+          return (
+            '<article class="topic-card" style="opacity:0.86;">' +
+              '<div>' +
+                '<div class="topic-card-top">' +
+                  '<span class="topic-badge planned">擴充預告 ・ ' + t.enTitle + '</span>' +
+                '</div>' +
+                '<h3>' + t.title + '</h3>' +
+                '<p>' + t.summary + '</p>' +
+              '</div>' +
+              '<div class="topic-card-foot" style="color:var(--muted);">' +
+                '<span>預定路徑：' + t.path + '</span>' +
+                '<span>可隨時擴充</span>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('topic-filter-bar').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-cat]');
+        if (!btn) return;
+        activeFilter = btn.getAttribute('data-cat');
+        renderFilterBar();
+        renderTopicCards();
+      });
+
+      renderFilterBar();
+      renderTopicCards();
+      updatePreviewPanel();
+      animate();
+
+      prefs.onChange(function () {
+        if (prefs.prefersReducedMotion()) { drawSpectrum(); drawSparkline(); }
+      });
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(function () { drawSpectrum(); drawSparkline(); });
+        ro.observe(spectrumCanvas.parentElement);
+      }
+    })();
+  </script>
+</body>
+</html>

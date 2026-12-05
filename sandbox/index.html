@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跨商品比較與總經事件沙盒｜投資工具互動研究室</title>
+  <meta name="description" content="以六維互動雷達圖對比股票、債券、期貨與選擇權，並在五大總經事件（牛市、升息、閃崩、橫盤、降息）同步模擬 60 天資金淨值賽道。">
+  <link rel="stylesheet" href="../shared/theme.css">
+  <style>
+    .check-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 500;
+      user-select: none;
+    }
+    .check-pill input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .race-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .race-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      border-top-width: 3px;
+    }
+    .fit-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .fit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color var(--transition-fast), transform var(--transition-fast);
+    }
+    .fit-card.top-pick {
+      border-color: var(--accent);
+      background: var(--surface-elevated);
+      box-shadow: var(--shadow-md);
+    }
+    .fit-score-bar {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .fit-score-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 220ms ease;
+    }
+    @media (max-width: 960px) {
+      .race-grid, .fit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .race-grid, .fit-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="site-nav-mount"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">05 / CROSS-ASSET LAB &amp; MACRO SANDBOX</span>
+        <h1>跨商品比較與總經事件實戰沙盒</h1>
+        <p class="hero-lead">
+          投資沒有單一「最強的工具」，只有「最適合當前市場環境與個人風控的工具」。在這裡你可以同時疊加四類資產的結構特徵，並讓它們在五大總經事件中展開 60 天資金賽跑。
+        </p>
+      </div>
+    </section>
+
+    <!-- Module 1: Data-Driven Radar & Comparison Table -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">01 / 結構全景比較</span>
+            <h2>六維度互動雷達圖與特性對照表</h2>
+            <p class="section-desc">勾選任意投資工具進行疊加對比（資料自動讀取自全站主題註冊表 <code>shared/topics.js</code>，未來擴充的新主題也會自動出現於此）。</p>
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <div class="panel">
+            <div class="control-label"><span>選擇要疊加比較的商品：</span></div>
+            <div class="check-pills" id="radar-checks"></div>
+
+            <div class="table-scroll" style="margin-top: 12px;">
+              <table class="data-table" style="min-width: 100%; font-size: 0.82rem;">
+                <thead>
+                  <tr>
+                    <th>工具</th>
+                    <th>槓桿</th>
+                    <th>時間耗損</th>
+                    <th>爆倉風險</th>
+                  </tr>
+                </thead>
+                <tbody id="radar-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="stage-panel">
+            <div class="stage-header">
+              <h3 class="stage-title">六大面向雷達對比（1 分最低 ～ 5 分最高）</h3>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="radar-canvas" aria-label="投資工具六維雷達比較圖"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 2: 5 Macro Scenarios Synchronized Equity Race -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">02 / 同步動態賽道模擬</span>
+            <h2>五大總經劇本：同本金 60 天資金實戰比較</h2>
+            <p class="section-desc">假設將相同本金分別投入「1x 現貨股票」、「5x 槓桿做多期貨（含 25% 維持率強制斷頭機制）」、「60 天價平選擇權（Black-Scholes 逐日計價）」與「20 年長天期美債」，觀察劇本推進 60 天後的結局差異。</p>
+          </div>
+          <div class="seg-group" id="sb-cap-btns">
+            <button type="button" class="seg-btn active" data-cap="300000" data-cur="TWD">投入 NT$300,000</button>
+            <button type="button" class="seg-btn" data-cap="10000" data-cur="USD">投入 US$10,000</button>
+          </div>
+        </div>
+
+        <div class="seg-group" id="sb-scene-btns" style="margin-bottom: 16px;">
+          <button type="button" class="seg-btn active" data-sc="bull">1. 溫和長多牛市 (+18%)</button>
+          <button type="button" class="seg-btn" data-sc="rate_hike">2. 央行暴力升息 (+2.0%)</button>
+          <button type="button" class="seg-btn" data-sc="crash">3. 黑天鵝閃崩 (-25%)</button>
+          <button type="button" class="seg-btn" data-sc="sideways">4. 區間橫盤 60 天 (0%)</button>
+          <button type="button" class="seg-btn" data-sc="recession_cut">5. 景氣衰退啟動降息 (-1.5%)</button>
+        </div>
+
+        <div class="stage-panel">
+          <div class="stage-header">
+            <div>
+              <h3 class="stage-title" id="sb-scene-title">溫和長多牛市</h3>
+              <p class="muted-text" id="sb-scene-sub" style="margin:2px 0 0; font-size:0.84rem;">—</p>
+            </div>
+            <div class="btn-row">
+              <div class="seg-group" id="sb-opt-btns">
+                <button type="button" class="seg-btn active" data-opt="call">選擇權腳位：Buy Call</button>
+                <button type="button" class="seg-btn" data-opt="put">選擇權腳位：Buy Put</button>
+              </div>
+              <button type="button" class="btn btn-primary" id="sb-play-btn">播放 60 天模擬</button>
+            </div>
+          </div>
+
+          <div class="control-group" style="margin-bottom: 14px;">
+            <div class="control-label">
+              <span>時間軸進度（手動拖曳或按播放）</span>
+              <span class="control-val" id="sb-day-val">第 60 / 60 天</span>
+            </div>
+            <input type="range" id="sb-day-slider" min="0" max="60" step="1" value="60">
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="race-canvas" aria-label="五大總經事件四資產淨值模擬賽道"></canvas>
+          </div>
+
+          <div class="race-grid" id="sb-kpi-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 3: 3-Slider Suitability Finder -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">03 / 個人適性檢核</span>
+            <h2>3 步驟找出現在最適合你研究的工具</h2>
+            <p class="section-desc">依據你目前的持有時間規劃、最大可承受虧損與每週盯盤時間，即時計算四類金融工具的契合度。</p>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom: 18px;">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px;">
+            <div class="control-group" style="margin-bottom:0;">
+              <div class="control-label"><span>預期持有週期</span><span class="control-val" id="fit-h-val">中長期 (1–10 年)</span></div>
+              <input type="range" id="fit-h" min="1" max="5" step="1" value="4">
+            </div>
+            <div class="control-group" style="margin-bottom:0;">
+              <div class="control-label"><span>可承受單筆波動風險</span><span class="control-val" id="fit-r-val">中等 (可承受 -20%)</span></div>
+              <input type="range" id="fit-r" min="1" max="5" step="1" value="3">
+            </div>
+            <div class="control-group" style="margin-bottom:0;">
+              <div class="control-label"><span>每週可盯盤與研究時間</span><span class="control-val" id="fit-t-val">適中 (每週 1–3 小時)</span></div>
+              <input type="range" id="fit-t" min="1" max="5" step="1" value="3">
+            </div>
+          </div>
+        </div>
+
+        <div class="fit-grid" id="fit-results-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-pager-mount"></div>
+  <div id="site-footer-mount"></div>
+
+  <script src="../shared/topics.js"></script>
+  <script src="../shared/prefs.js"></script>
+  <script src="../shared/nav.js"></script>
+  <script src="../shared/finance-math.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      window.InvestNav.init({ activeId: 'sandbox', basePath: '..' });
+
+      var catalog = window.INVEST_CATALOG;
+      var prefs = window.InvestPrefs;
+      var math = window.FinanceMath;
+
+      /* =====================================================================
+         MODULE 1: Data-Driven Radar Chart & Table
+         ===================================================================== */
+      var radarCanvas = document.getElementById('radar-canvas');
+      var radarTopics = catalog.getLiveTopics().filter(function (t) {
+        return t.id !== 'sandbox' && t.metrics;
+      });
+      var selectedRadarIds = {};
+      radarTopics.forEach(function (t) { selectedRadarIds[t.id] = true; });
+
+      var ASSET_COLORS = ['#0F5C4D', '#3D7A9E', '#B47B2B', '#C93B3B', '#6B5B95', '#2A8C82'];
+
+      function renderRadarControls() {
+        var box = document.getElementById('radar-checks');
+        box.innerHTML = radarTopics.map(function (t, idx) {
+          var col = ASSET_COLORS[idx % ASSET_COLORS.length];
+          var chk = selectedRadarIds[t.id] ? 'checked' : '';
+          return (
+            '<label class="check-pill">' +
+              '<input type="checkbox" data-tid="' + t.id + '" ' + chk + '>' +
+              '<span class="legend-dot" style="background:' + col + '"></span>' +
+              '<span>' + t.shortTitle + '</span>' +
+            '</label>'
+          );
+        }).join('');
+
+        var tbody = document.getElementById('radar-table-body');
+        tbody.innerHTML = radarTopics.map(function (t) {
+          var tdSafe = t.metrics.timeDecaySafety >= 4 ? '無時間耗損' : '隨到期耗損';
+          var liq = t.id === 'futures' ? '有（維持率追繳）' : (t.id === 'options' ? '買方無／賣方有' : '無強制砍倉');
+          return (
+            '<tr>' +
+              '<td><strong>' + t.shortTitle + '</strong></td>' +
+              '<td class="num">' + t.leverageLabel.split('（')[0] + '</td>' +
+              '<td>' + tdSafe + '</td>' +
+              '<td>' + liq + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('radar-checks').addEventListener('change', function (ev) {
+        var inp = ev.target.closest('input[data-tid]');
+        if (!inp) return;
+        selectedRadarIds[inp.getAttribute('data-tid')] = inp.checked;
+        drawRadar();
+      });
+
+      function drawRadar() {
+        var info = prefs.setupHiDPICanvas(radarCanvas, 340);
+        if (!info) return;
+        var ctx = info.ctx;
+        var w = info.width;
+        var h = info.height;
+        var pal = prefs.getPalette();
+        ctx.clearRect(0, 0, w, h);
+
+        var axes = [
+          { key: 'returnPotential', label: '報酬爆發力' },
+          { key: 'leverage', label: '槓桿彈性' },
+          { key: 'capitalAccess', label: '小額進場門檻' },
+          { key: 'beginnerFriendly', label: '新手友善度' },
+          { key: 'timeDecaySafety', label: '無時間耗損度' },
+          { key: 'riskControl', label: '下檔波動可控' }
+        ];
+
+        var cx = w / 2;
+        var cy = h / 2 + 6;
+        var radius = Math.min(w, h) * 0.34;
+        var n = axes.length;
+
+        // Concentric webs (1..5)
+        for (var ring = 1; ring <= 5; ring++) {
+          var r = radius * (ring / 5);
+          ctx.beginPath();
+          for (var i = 0; i < n; i++) {
+            var ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+            var px = cx + Math.cos(ang) * r;
+            var py = cy + Math.sin(ang) * r;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = ring === 5 ? pal.axis : pal.grid;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // Spokes & labels
+        ctx.font = '600 12px "Noto Sans TC", sans-serif';
+        axes.forEach(function (ax, i) {
+          var ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+          var ex = cx + Math.cos(ang) * radius;
+          var ey = cy + Math.sin(ang) * radius;
+          ctx.strokeStyle = pal.grid;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+
+          var lx = cx + Math.cos(ang) * (radius + 22);
+          var ly = cy + Math.sin(ang) * (radius + 20);
+          ctx.fillStyle = pal.ink;
+          ctx.textAlign = Math.abs(Math.cos(ang)) < 0.2 ? 'center' : (Math.cos(ang) > 0 ? 'left' : 'right');
+          ctx.textBaseline = 'middle';
+          ctx.fillText(ax.label, lx, ly);
+        });
+
+        // Asset polygons
+        radarTopics.forEach(function (t, idx) {
+          if (!selectedRadarIds[t.id]) return;
+          var col = ASSET_COLORS[idx % ASSET_COLORS.length];
+          ctx.beginPath();
+          axes.forEach(function (ax, i) {
+            var val = t.metrics[ax.key] || 3;
+            var rr = radius * (val / 5);
+            var ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+            var px = cx + Math.cos(ang) * rr;
+            var py = cy + Math.sin(ang) * rr;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.closePath();
+          ctx.fillStyle = col + '26';
+          ctx.fill();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+        });
+      }
+
+      renderRadarControls();
+      drawRadar();
+
+      /* =====================================================================
+         MODULE 2: 5 Macro Scenarios Synchronized Equity Race
+         ===================================================================== */
+      var raceCanvas = document.getElementById('race-canvas');
+      var daySlider = document.getElementById('sb-day-slider');
+      var dayValEl = document.getElementById('sb-day-val');
+      var playBtn = document.getElementById('sb-play-btn');
+
+      var sbCapital = 300000;
+      var sbCurrency = 'TWD';
+      var sbScenario = 'bull';
+      var sbOptMode = 'call';
+      var sbAnim = null;
+      var currentSim = null;
+
+      function recalcScenario() {
+        currentSim = math.runMacroScenario(sbScenario, sbCapital, sbOptMode);
+        document.getElementById('sb-scene-title').textContent = currentSim.meta.name;
+        document.getElementById('sb-scene-sub').textContent = currentSim.meta.subtitle;
+        drawRace();
+      }
+
+      function drawRace() {
+        if (!currentSim) return;
+        var day = Number(daySlider.value);
+        dayValEl.textContent = '第 ' + day + ' / 60 天';
+
+        var info = prefs.setupHiDPICanvas(raceCanvas, 330);
+        if (!info) return;
+        var ctx = info.ctx;
+        var w = info.width;
+        var h = info.height;
+        var pal = prefs.getPalette();
+        ctx.clearRect(0, 0, w, h);
+
+        var series = currentSim.series;
+        var tracks = [
+          { key: 'stocks', name: '1x 現貨股票', color: pal.accent, data: series.stocks },
+          { key: 'bonds', name: '20Y 長天期公債', color: '#3D7A9E', data: series.bonds },
+          { key: 'futures', name: '5x 槓桿期貨', color: pal.up, data: series.futures },
+          { key: 'options', name: '選擇權 (' + (sbOptMode === 'call' ? 'Buy Call' : 'Buy Put') + ')', color: pal.gold, data: series.options }
+        ];
+
+        var minV = Infinity, maxV = -Infinity;
+        tracks.forEach(function (tr) {
+          tr.data.forEach(function (v) {
+            if (v < minV) minV = v;
+            if (v > maxV) maxV = v;
+          });
+        });
+        minV = Math.min(minV, sbCapital * 0.2);
+        maxV = Math.max(maxV * 1.06, sbCapital * 1.25);
+
+        var pad = { left: 76, right: 28, top: 24, bottom: 36 };
+        var plotW = w - pad.left - pad.right;
+        var plotH = h - pad.top - pad.bottom;
+
+        function xOf(d) { return pad.left + (d / 60) * plotW; }
+        function yOf(v) { return pad.top + ((maxV - v) / (maxV - minV)) * plotH; }
+
+        // Grid
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        for (var g = 0; g <= 4; g++) {
+          var v = minV + (maxV - minV) * (g / 4);
+          var gy = yOf(v);
+          ctx.strokeStyle = pal.grid;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(w - pad.right, gy); ctx.stroke();
+          ctx.fillStyle = pal.muted;
+          ctx.fillText(prefs.fmtMoney(Math.round(v), sbCurrency), pad.left - 8, gy + 4);
+        }
+
+        // Initial Capital Reference Line
+        var capY = yOf(sbCapital);
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = pal.axis;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(pad.left, capY); ctx.lineTo(w - pad.right, capY); ctx.stroke();
+        ctx.restore();
+
+        ctx.textAlign = 'center';
+        [0, 15, 30, 45, 60].forEach(function (d) {
+          ctx.fillStyle = pal.muted;
+          ctx.fillText('D' + d, xOf(d), h - 12);
+        });
+
+        // Draw lines up to current day
+        tracks.forEach(function (tr) {
+          ctx.beginPath();
+          ctx.strokeStyle = tr.color;
+          ctx.lineWidth = 2.8;
+          for (var i = 0; i <= day; i++) {
+            var px = xOf(i);
+            var py = yOf(tr.data[i]);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          var lastPx = xOf(day);
+          var lastPy = yOf(tr.data[day]);
+          ctx.beginPath();
+          ctx.arc(lastPx, lastPy, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = tr.color;
+          ctx.fill();
+        });
+
+        // Forced liquidation callout on Futures if triggered <= current day
+        if (currentSim.liquidatedDay !== null && day >= currentSim.liquidatedDay) {
+          var lx = xOf(currentSim.liquidatedDay);
+          var ly = yOf(series.futures[currentSim.liquidatedDay]);
+          ctx.fillStyle = pal.danger;
+          ctx.beginPath(); ctx.arc(lx, ly, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.font = '700 11px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('D' + currentSim.liquidatedDay + ' 觸發斷頭砍倉', Math.min(w - 135, lx + 8), ly - 10);
+        }
+
+        // Update KPI cards at current day
+        var kpiGrid = document.getElementById('sb-kpi-grid');
+        kpiGrid.innerHTML = tracks.map(function (tr) {
+          var valNow = tr.data[day];
+          var retPct = ((valNow / sbCapital) - 1) * 100;
+          var dd = currentSim.metrics[tr.key].maxDrawdownPct;
+          var extra = (tr.key === 'futures' && currentSim.liquidatedDay !== null && day >= currentSim.liquidatedDay)
+            ? '<span class="down-text" style="font-weight:700;">已斷頭平倉</span>'
+            : ('過程最大回撤：-' + dd.toFixed(1) + '%');
+          return (
+            '<div class="race-card" style="border-top-color:' + tr.color + ';">' +
+              '<div class="metric-label">' + tr.name + '</div>' +
+              '<div class="metric-value">' + prefs.fmtMoney(Math.round(valNow), sbCurrency) + '</div>' +
+              '<div class="metric-sub"><span class="num ' + (retPct >= 0 ? 'up-text' : 'down-text') + '" style="font-weight:700;">' + prefs.fmtPct(retPct, 1) + '</span> ・ ' + extra + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('sb-cap-btns').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-cap]');
+        if (!btn) return;
+        var btns = document.querySelectorAll('#sb-cap-btns .seg-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+        btn.classList.add('active');
+        sbCapital = Number(btn.getAttribute('data-cap'));
+        sbCurrency = btn.getAttribute('data-cur');
+        recalcScenario();
+      });
+
+      document.getElementById('sb-scene-btns').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-sc]');
+        if (!btn) return;
+        var btns = document.querySelectorAll('#sb-scene-btns .seg-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+        btn.classList.add('active');
+        sbScenario = btn.getAttribute('data-sc');
+        daySlider.value = 60;
+        recalcScenario();
+      });
+
+      document.getElementById('sb-opt-btns').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-opt]');
+        if (!btn) return;
+        var btns = document.querySelectorAll('#sb-opt-btns .seg-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+        btn.classList.add('active');
+        sbOptMode = btn.getAttribute('data-opt');
+        recalcScenario();
+      });
+
+      daySlider.addEventListener('input', function () {
+        if (sbAnim) { window.cancelAnimationFrame(sbAnim); sbAnim = null; playBtn.textContent = '播放 60 天模擬'; }
+        drawRace();
+      });
+
+      playBtn.addEventListener('click', function () {
+        if (sbAnim) {
+          window.cancelAnimationFrame(sbAnim);
+          sbAnim = null;
+          playBtn.textContent = '播放 60 天模擬';
+          return;
+        }
+        var d = Number(daySlider.value) >= 60 ? 0 : Number(daySlider.value);
+        daySlider.value = d;
+        playBtn.textContent = '暫停模擬';
+        var frame = 0;
+        var step = function () {
+          frame++;
+          if (frame % 2 === 0) {
+            d++;
+            daySlider.value = d;
+            drawRace();
+          }
+          if (d < 60) {
+            sbAnim = window.requestAnimationFrame(step);
+          } else {
+            sbAnim = null;
+            playBtn.textContent = '播放 60 天模擬';
+          }
+        };
+        sbAnim = window.requestAnimationFrame(step);
+      });
+
+      recalcScenario();
+
+      /* =====================================================================
+         MODULE 3: 3-Slider Suitability Finder
+         ===================================================================== */
+      var fitH = document.getElementById('fit-h');
+      var fitR = document.getElementById('fit-r');
+      var fitT = document.getElementById('fit-t');
+
+      function updateFitFinder() {
+        var hVal = Number(fitH.value); // 1 (短線) .. 5 (長抱10年以上)
+        var rVal = Number(fitR.value); // 1 (極保守) .. 5 (可接受高槓桿劇烈波動)
+        var tVal = Number(fitT.value); // 1 (幾乎不看盤) .. 5 (每天盯盤研究)
+
+        var hLabels = ['極短線 (數天內)', '波段 (1–3 個月)', '中期 (1–3 年)', '中長期 (3–10 年)', '超長期 (10 年以上)'];
+        var rLabels = ['保守 (僅容許 -5%)', '穩健 (約 -10%)', '中等 (約 -20%)', '積極 (約 -35%)', '高風險 (可承受槓桿虧損)'];
+        var tLabels = ['極低 (每月 10 分鐘)', '低 (每月 1 小時)', '適中 (每週 1–3 小時)', '高 (每天看盤研究)', '極高 (盤中即時操作)'];
+
+        document.getElementById('fit-h-val').textContent = hLabels[hVal - 1];
+        document.getElementById('fit-r-val').textContent = rLabels[rVal - 1];
+        document.getElementById('fit-t-val').textContent = tLabels[tVal - 1];
+
+        var candidates = [
+          {
+            id: 'stocks',
+            name: '股票 (Stocks & ETF)',
+            path: '../topics/stocks/index.html',
+            score: Math.round((hVal * 10 + (6 - Math.abs(rVal - 3)) * 5 + (6 - Math.abs(tVal - 2)) * 4) / 0.95),
+            reason: '免盯盤、沒有到期日，最能把長期投資時間轉化為企業複利。'
+          },
+          {
+            id: 'bonds',
+            name: '債券 (Bonds)',
+            path: '../topics/bonds/index.html',
+            score: Math.round(((6 - rVal) * 11 + hVal * 6 + (6 - tVal) * 6) / 1.15),
+            reason: '波動相較股市溫和且具固定票息現金流，適合重視下檔保護的配置。'
+          },
+          {
+            id: 'futures',
+            name: '期貨 (Futures)',
+            path: '../topics/futures/index.html',
+            score: Math.round((rVal * 9 + tVal * 9 + (6 - hVal) * 7) / 1.25),
+            reason: '適合有充裕盯盤時間、嚴格停損紀律，並追求短線雙向高資金效率的操作者。'
+          },
+          {
+            id: 'options',
+            name: '選擇權 (Options)',
+            path: '../topics/options/index.html',
+            score: Math.round((rVal * 6 + tVal * 8 + (6 - Math.abs(hVal - 2)) * 6) / 1.0),
+            reason: '適合波段事件交易、組合保護避險（如 Covered Call）與控制最大虧損上限。'
+          }
+        ];
+
+        var maxScore = 0;
+        candidates.forEach(function (c) {
+          c.score = Math.max(25, Math.min(98, c.score));
+          if (c.score > maxScore) maxScore = c.score;
+        });
+
+        candidates.sort(function (a, b) { return b.score - a.score; });
+
+        document.getElementById('fit-results-grid').innerHTML = candidates.map(function (c) {
+          var isTop = c.score === maxScore;
+          return (
+            '<article class="fit-card' + (isTop ? ' top-pick' : '') + '">' +
+              '<div>' +
+                '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
+                  '<span class="topic-badge">' + (isTop ? '★ 高度契合推薦' : '研究匹配度') + '</span>' +
+                  '<span class="num" style="font-weight:700;">' + c.score + ' / 100</span>' +
+                '</div>' +
+                '<h3 style="margin-bottom:6px;">' + c.name + '</h3>' +
+                '<div class="fit-score-bar" style="margin-bottom:10px;"><div class="fit-score-fill" style="width:' + c.score + '%"></div></div>' +
+                '<p style="font-size:0.86rem; margin:0;">' + c.reason + '</p>' +
+              '</div>' +
+              '<a class="btn btn-sm ' + (isTop ? 'btn-primary' : '') + '" href="' + c.path + '">前往研究分頁 →</a>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      [fitH, fitR, fitT].forEach(function (el) { el.addEventListener('input', updateFitFinder); });
+      updateFitFinder();
+
+      function redrawAll() {
+        drawRadar();
+        drawRace();
+      }
+      prefs.onChange(redrawAll);
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(redrawAll);
+        ro.observe(radarCanvas.parentElement);
+        ro.observe(raceCanvas.parentElement);
+      }
+    })();
+  </script>
+</body>
+</html>

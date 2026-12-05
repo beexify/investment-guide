@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- TODO: 更新頁面標題與 SEO 描述 -->
+  <title>新投資主題範本｜投資工具互動研究室</title>
+  <meta name="description" content="擴充新投資主題分頁的標準互動範本，已整合全站導覽列、主題配色切換與金融數學引擎。">
+  <link rel="stylesheet" href="../../shared/theme.css">
+</head>
+<body>
+  <div id="site-nav-mount"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">TOPIC TEMPLATE ・ NEW INSTRUMENT</span>
+        <!-- 每頁保持單一 <h1> -->
+        <h1>新主題標題（例如：ETF 指數投資）</h1>
+        <p class="hero-lead">
+          在此撰寫本投資工具的核心介紹：它解決什麼投資需求？具備哪些報酬來源與關鍵風險？
+        </p>
+        <div class="tag-row">
+          <span class="meta-tag"><strong>台灣標的：</strong>填入代表性台股/ETF</span>
+          <span class="meta-tag"><strong>美國標的：</strong>填入代表性美股/ETF</span>
+          <span class="meta-tag"><strong>擴充步驟：</strong>於 shared/topics.js 註冊此主題 ID</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模組 1：直覺運作原理動畫 -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">01 / 核心運作機制（動畫圖解）</span>
+            <h2>動態原理解析</h2>
+            <p class="section-desc">建議放置可播放／暫停／單步控制的 Canvas 或 SVG 動態演示。</p>
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <div class="panel">
+            <div class="control-group">
+              <div class="control-label">
+                <span>範例參數滑桿</span>
+                <span class="control-val" id="tpl-val">50%</span>
+              </div>
+              <input type="range" id="tpl-slider" min="0" max="100" value="50">
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="tpl-play">播放動畫</button>
+              <button type="button" class="btn" id="tpl-reset">重設</button>
+            </div>
+          </div>
+
+          <div class="stage-panel">
+            <div class="stage-header">
+              <h3 class="stage-title">互動視覺化畫布</h3>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="tpl-canvas" aria-label="互動視覺化畫布範例"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-pager-mount"></div>
+  <div id="site-footer-mount"></div>
+
+  <script src="../../shared/topics.js"></script>
+  <script src="../../shared/prefs.js"></script>
+  <script src="../../shared/nav.js"></script>
+  <script src="../../shared/finance-math.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      // TODO: 將 activeId 換成你在 shared/topics.js 註冊的 id
+      window.InvestNav.init({ activeId: 'stocks', basePath: '../..' });
+
+      var prefs = window.InvestPrefs;
+      var slider = document.getElementById('tpl-slider');
+      var valEl = document.getElementById('tpl-val');
+      var canvas = document.getElementById('tpl-canvas');
+      var playing = false;
+
+      function draw() {
+        var info = prefs.setupHiDPICanvas(canvas, 240);
+        if (!info) return;
+        var ctx = info.ctx;
+        var w = info.width;
+        var h = info.height;
+        var pal = prefs.getPalette();
+        var pct = Number(slider.value) / 100;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = pal.surfaceSubtle;
+        ctx.fillRect(32, h / 2 - 14, w - 64, 28);
+        ctx.fillStyle = pal.accent;
+        ctx.fillRect(32, h / 2 - 14, (w - 64) * pct, 28);
+
+        ctx.fillStyle = pal.ink;
+        ctx.font = '600 14px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Template Progress: ' + slider.value + '%', w / 2, h / 2 - 28);
+      }
+
+      slider.addEventListener('input', function () {
+        valEl.textContent = slider.value + '%';
+        draw();
+      });
+
+      document.getElementById('tpl-play').addEventListener('click', function () {
+        playing = !playing;
+        this.textContent = playing ? '暫停' : '播放動畫';
+      });
+      document.getElementById('tpl-reset').addEventListener('click', function () {
+        playing = false;
+        document.getElementById('tpl-play').textContent = '播放動畫';
+        slider.value = 50;
+        valEl.textContent = '50%';
+        draw();
+      });
+
+      setInterval(function () {
+        if (!playing) return;
+        var next = (Number(slider.value) + 2) % 101;
+        slider.value = next;
+        valEl.textContent = next + '%';
+        draw();
+      }, 60);
+
+      prefs.onChange(draw);
+      window.addEventListener('resize', draw);
+      draw();
+    })();
+  </script>
+</body>
+</html>

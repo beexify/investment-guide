@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>股票（Stocks &amp; ETF）互動圖解｜投資工具互動研究室</title>
+  <meta name="description" content="透過即時五檔訂單簿與 K 線生成動畫、30 年複利雪球模擬器、以及 EPS × 本益比戴維斯雙擊天平，一次掌握股票投資的核心邏輯。">
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <style>
+    .ob-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+    .orderbook-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ob-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ob-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.84rem;
+      overflow: hidden;
+    }
+    .ob-bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      transition: width 160ms ease;
+      pointer-events: none;
+    }
+    .ob-row.ask .ob-bar { background: var(--down-soft); }
+    .ob-row.bid .ob-bar { background: var(--up-soft); }
+    .ob-price { position: relative; z-index: 1; font-weight: 600; }
+    .ob-row.ask .ob-price { color: var(--down); }
+    .ob-row.bid .ob-price { color: var(--up); }
+    .ob-qty { position: relative; z-index: 1; text-align: right; color: var(--ink-2); }
+    .ob-last {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .ob-flash {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    @media (max-width: 900px) {
+      .ob-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="site-nav-mount"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">01 / EQUITIES &amp; COMPOUNDING</span>
+        <h1>股票（Stocks &amp; ETF）：所有權、搓合與複利</h1>
+        <p class="hero-lead">
+          買進股票代表成為企業的部分股東。短期股價由買賣雙方的委託單搓合決定，長期報酬則取決於「企業盈餘複利成長」與「市場願意給多少倍本益比」。
+        </p>
+        <div class="tag-row">
+          <span class="meta-tag"><strong>台灣標的：</strong>台積電 (2330) / 元大台灣50 (0050)</span>
+          <span class="meta-tag"><strong>美國標的：</strong>Apple (AAPL) / S&amp;P 500 (SPY)</span>
+          <span class="meta-tag"><strong>核心特性：</strong>無到期日、不爆倉（現股）</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 1: Order Book & Candlestick Formation -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">01 / 動態入門：市場微結構</span>
+            <h2>即時五檔訂單簿與 K 線生成動畫</h2>
+            <p class="section-desc">觀察「市價大單」如何直接吃掉掛單推升或壓低成交價，並即時在右側繪製出一根根包含開盤、最高、最低、收盤（OHLC）的動態 K 線。試著切換右上方「台股紅漲 / 美股綠漲」，K 線色彩會即時反轉。</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="ob-play-btn">暫停盤中跳動</button>
+            <button type="button" class="btn btn-up" id="ob-buy-btn">市價買進大單 (+)</button>
+            <button type="button" class="btn btn-down" id="ob-sell-btn">市價賣出大單 (-)</button>
+            <button type="button" class="btn" id="ob-reset-btn">重設盤面</button>
+          </div>
+        </div>
+
+        <div class="ob-grid">
+          <div class="orderbook-box">
+            <div>
+              <div class="stage-header" style="margin-bottom: 8px;">
+                <span class="stage-title">模擬五檔委託掛單（Order Book）</span>
+                <span class="muted-text" style="font-size: 0.76rem;">價格 / 張數</span>
+              </div>
+              <div class="ob-list" id="ob-asks"></div>
+            </div>
+
+            <div class="ob-last">
+              <div>
+                <div class="muted-text" style="font-size: 0.74rem;">最新成交價</div>
+                <div class="num" id="ob-last-price" style="font-size: 1.35rem; font-weight: 700;">100.0</div>
+              </div>
+              <div style="text-align: right;">
+                <div class="ob-flash" id="ob-tape-badge">等待成交</div>
+                <div class="num muted-text" id="ob-candle-ohlc" style="font-size: 0.75rem; margin-top: 4px;">O 100.0 H 100.5 L 99.5 C 100.0</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="ob-list" id="ob-bids"></div>
+            </div>
+          </div>
+
+          <div class="stage-panel">
+            <div class="stage-header">
+              <h3 class="stage-title">即時形成中的 K 線圖（每 12 筆成交收一根新 K 棒）</h3>
+              <div class="legend-inline">
+                <span class="legend-item"><span class="legend-dot" style="background: var(--up)"></span>收盤 &gt; 開盤（漲）</span>
+                <span class="legend-item"><span class="legend-dot" style="background: var(--down)"></span>收盤 &lt; 開盤（跌）</span>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="candle-canvas" aria-label="即時 K 線生成動畫"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 2: Compound Snowball & DRIP -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">02 / 核心引擎：時間的力量</span>
+            <h2>複利雪球與股利再投入（DRIP）模擬器</h2>
+            <p class="section-desc">比較「股利再投入（指數型成長）」、「只領股息不投入（線性消耗複利）」與「把現金放銀行被通膨侵蝕」三條軌跡在 10–30 年後的驚人差距。</p>
+          </div>
+          <div class="seg-group" id="comp-presets">
+            <button type="button" class="seg-btn active" data-preset="0050">台股 0050 情境 (8% / 殖利率 3.5%)</button>
+            <button type="button" class="seg-btn" data-preset="spy">美股 SPY 情境 (9.5% / 殖利率 1.5%)</button>
+            <button type="button" class="seg-btn" data-preset="div">高股息存股 (6.5% / 殖利率 5.5%)</button>
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <div class="panel">
+            <div class="control-group">
+              <div class="control-label"><span>初始單筆本金</span><span class="control-val" id="c-principal-val">NT$300,000</span></div>
+              <input type="range" id="c-principal" min="0" max="2000000" step="50000" value="300000">
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>每月定期定額</span><span class="control-val" id="c-monthly-val">NT$15,000</span></div>
+              <input type="range" id="c-monthly" min="0" max="60000" step="1000" value="15000">
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>總年化報酬率（含股息）</span><span class="control-val" id="c-rate-val">8.0%</span></div>
+              <input type="range" id="c-rate" min="0" max="15" step="0.5" value="8">
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>其中現金殖利率</span><span class="control-val" id="c-div-val">3.5%</span></div>
+              <input type="range" id="c-div" min="0" max="8" step="0.5" value="3.5">
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>投資年數</span><span class="control-val" id="c-years-val">20 年</span></div>
+              <input type="range" id="c-years" min="3" max="30" step="1" value="20">
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>年均通貨膨脹率</span><span class="control-val" id="c-inf-val">2.5%</span></div>
+              <input type="range" id="c-inf" min="0" max="6" step="0.5" value="2.5">
+            </div>
+            <div class="btn-row" style="margin-top: 14px;">
+              <button type="button" class="btn btn-primary" id="comp-play-btn">播放 20 年複利成長動畫</button>
+            </div>
+          </div>
+
+          <div class="stage-panel">
+            <div class="stage-header">
+              <h3 class="stage-title">資產成長曲線比較（點擊播放觀看雪球滾動）</h3>
+              <div class="legend-inline">
+                <span class="legend-item"><span class="legend-dot" style="background: var(--accent)"></span>股利再投入 (DRIP)</span>
+                <span class="legend-item"><span class="legend-dot" style="background: var(--gold)"></span>領息不投入</span>
+                <span class="legend-item"><span class="legend-dot" style="background: var(--muted)"></span>累積投入本金</span>
+                <span class="legend-item"><span class="legend-dot" style="background: var(--down)"></span>純現金通膨後購買力</span>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="compound-canvas" aria-label="複利成長曲線動畫"></canvas>
+            </div>
+            <div class="metric-grid">
+              <div class="metric-box">
+                <div class="metric-label">累積投入本金</div>
+                <div class="metric-value" id="m-contrib">—</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">股利再投入終值</div>
+                <div class="metric-value accent-text" id="m-drip">—</div>
+                <div class="metric-sub" id="m-drip-gain">—</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">未再投入複利差異</div>
+                <div class="metric-value gold-text" id="m-nodrip">—</div>
+                <div class="metric-sub" id="m-drip-bonus">—</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">純現金實質購買力</div>
+                <div class="metric-value down-text" id="m-cash">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 3: EPS x P/E Valuation Scale -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">03 / 進階估值：戴維斯雙擊與雙殺</span>
+            <h2>EPS × 本益比（P/E）估值天平</h2>
+            <p class="section-desc">股價 ＝ 每股盈餘 (EPS) × 本益比 (P/E)。當企業獲利成長同時市場情緒上修本益比，會出現「戴維斯雙擊」暴漲；反之若獲利下滑且估值下修，則是「戴維斯雙殺」。</p>
+          </div>
+          <div class="seg-group" id="val-presets">
+            <button type="button" class="seg-btn active" data-val="double-win">戴維斯雙擊（成長 + 估值擴張）</button>
+            <button type="button" class="seg-btn" data-val="double-kill">戴維斯雙殺（衰退 + 估值壓縮）</button>
+            <button type="button" class="seg-btn" data-val="steady">獲利穩健・估值中性</button>
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <div class="panel">
+            <div class="control-group">
+              <div class="control-label"><span>目前每股盈餘 (EPS)</span><span class="control-val" id="v-eps-val">10.0 元</span></div>
+              <input type="range" id="v-eps" min="2" max="40" step="1" value="10">
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>未來 3 年 EPS 年複合成長率</span><span class="control-val" id="v-growth-val">+18%</span></div>
+              <input type="range" id="v-growth" min="-20" max="35" step="1" value="18">
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>目前市場本益比 (P/E)</span><span class="control-val" id="v-pe1-val">15 倍</span></div>
+              <input type="range" id="v-pe1" min="8" max="45" step="1" value="15">
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>3 年後預期本益比 (P/E)</span><span class="control-val" id="v-pe2-val">24 倍</span></div>
+              <input type="range" id="v-pe2" min="8" max="45" step="1" value="24">
+            </div>
+            <div class="callout" id="v-verdict-box">
+              <strong>格局判定：</strong><span id="v-verdict-text">戴維斯雙擊</span>
+            </div>
+          </div>
+
+          <div class="stage-panel">
+            <div class="stage-header">
+              <h3 class="stage-title">雙重乘數放大結構：目前股價 vs 3 年後推估股價</h3>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="valuation-canvas" aria-label="EPS 與本益比雙擊雙殺視覺化"></canvas>
+            </div>
+            <div class="metric-grid">
+              <div class="metric-box">
+                <div class="metric-label">目前股價</div>
+                <div class="metric-value" id="vm-now">150.0</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">3 年後預估 EPS</div>
+                <div class="metric-value" id="vm-eps2">16.4</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">3 年後目標股價</div>
+                <div class="metric-value" id="vm-future">394.3</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">3 年總漲跌幅</div>
+                <div class="metric-value" id="vm-ret">+162.9%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 4: TW vs US Market Rules -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">04 / 實戰規則對照</span>
+            <h2>台股 vs 美股交易制度重點比較</h2>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>比較項目</th>
+                <th>台灣股市（TWSE / TPEx）</th>
+                <th>美國股市（NYSE / NASDAQ）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>最小交易單位</strong></td>
+                <td>整股 1 張（1,000 股）；盤中與盤後零股可 1 股起買</td>
+                <td>1 股（部分券商支援碎股 Fractional Shares）</td>
+              </tr>
+              <tr>
+                <td><strong>漲跌幅限制</strong></td>
+                <td>一般個股與股票型 ETF 每日 ±10% 漲跌停</td>
+                <td>無單日個股漲跌幅限制（設有大盤與個股波動熔斷機制 LULD）</td>
+              </tr>
+              <tr>
+                <td><strong>慣用漲跌配色</strong></td>
+                <td>紅漲、綠跌</td>
+                <td>綠漲、紅跌</td>
+              </tr>
+              <tr>
+                <td><strong>交易稅與股利稅</strong></td>
+                <td>賣出課徵 0.3% 證交稅（ETF 為 0.1%）；股利併入綜所稅或 28% 分開計稅</td>
+                <td>無證交稅；非美籍投資人現金股利預扣 30% 股息稅（債券 ETF 部分可申請退稅）</td>
+              </tr>
+              <tr>
+                <td><strong>交易時段（台北時間）</strong></td>
+                <td>週一至週五 09:00 – 13:30</td>
+                <td>夏令 21:30 – 04:00 / 冬令 22:30 – 05:00（另有盤前盤後與夜盤）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-pager-mount"></div>
+  <div id="site-footer-mount"></div>
+
+  <script src="../../shared/topics.js"></script>
+  <script src="../../shared/prefs.js"></script>
+  <script src="../../shared/nav.js"></script>
+  <script src="../../shared/finance-math.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      window.InvestNav.init({ activeId: 'stocks', basePath: '../..' });
+
+      var prefs = window.InvestPrefs;
+      var math = window.FinanceMath;
+
+      /* =====================================================================
+         MODULE 1: Order Book & Live Candlestick Formation
+         ===================================================================== */
+      var candleCanvas = document.getElementById('candle-canvas');
+      var asksEl = document.getElementById('ob-asks');
+      var bidsEl = document.getElementById('ob-bids');
+      var lastPriceEl = document.getElementById('ob-last-price');
+      var tapeBadgeEl = document.getElementById('ob-tape-badge');
+      var ohlcEl = document.getElementById('ob-candle-ohlc');
+      var playObBtn = document.getElementById('ob-play-btn');
+
+      var obPlaying = !prefs.prefersReducedMotion();
+      var candles = [];
+      var activeCandle = null;
+      var tickCountInCandle = 0;
+      var lastPrice = 100.0;
+      var asks = [];
+      var bids = [];
+      var lastDirection = 0;
+
+      function seedOrderBook(center) {
+        asks = [];
+        bids = [];
+        for (var i = 5; i >= 1; i--) {
+          asks.push({
+            price: Math.round((center + i * 0.5) * 10) / 10,
+            qty: 12 + Math.floor(Math.random() * 48)
+          });
+        }
+        for (var j = 1; j <= 5; j++) {
+          bids.push({
+            price: Math.round((center - j * 0.5) * 10) / 10,
+            qty: 12 + Math.floor(Math.random() * 48)
+          });
+        }
+      }
+
+      function resetMarket() {
+        candles = [];
+        var p = 97.5;
+        for (var i = 0; i < 16; i++) {
+          var o = p;
+          var chg = (Math.random() - 0.46) * 2.4;
+          var c = Math.max(85, Math.round((o + chg) * 10) / 10);
+          var hi = Math.round((Math.max(o, c) + Math.random() * 1.1) * 10) / 10;
+          var lo = Math.round((Math.min(o, c) - Math.random() * 1.1) * 10) / 10;
+          candles.push({ o: o, h: hi, l: lo, c: c });
+          p = c;
+        }
+        lastPrice = p;
+        activeCandle = { o: p, h: p, l: p, c: p };
+        tickCountInCandle = 0;
+        lastDirection = 0;
+        seedOrderBook(lastPrice);
+        renderOrderBookDOM('盤面已重設', 0);
+        drawCandles();
+      }
+
+      function executeTrade(side, size) {
+        // side: +1 (market buy hits asks), -1 (market sell hits bids)
+        var qtyLeft = size;
+        if (side > 0) {
+          for (var i = asks.length - 1; i >= 0 && qtyLeft > 0; i--) {
+            var take = Math.min(asks[i].qty, qtyLeft);
+            asks[i].qty -= take;
+            qtyLeft -= take;
+            lastPrice = asks[i].price;
+            if (asks[i].qty <= 0) {
+              asks.splice(i, 1);
+            }
+          }
+          while (asks.length < 5) {
+            var topAsk = asks.length ? asks[0].price : lastPrice;
+            asks.unshift({ price: Math.round((topAsk + 0.5) * 10) / 10, qty: 18 + Math.floor(Math.random() * 45) });
+          }
+          if (bids.length && bids[0].price >= lastPrice - 0.1) {
+            bids[0].price = Math.round((lastPrice - 0.5) * 10) / 10;
+          }
+          while (bids.length < 5) {
+            var lowBid = bids.length ? bids[bids.length - 1].price : lastPrice;
+            bids.push({ price: Math.round((lowBid - 0.5) * 10) / 10, qty: 15 + Math.floor(Math.random() * 40) });
+          }
+          // replenish bids closer to lastPrice
+          bids[0].price = Math.round((lastPrice - 0.5) * 10) / 10;
+          for (var b = 1; b < bids.length; b++) {
+            bids[b].price = Math.round((bids[0].price - b * 0.5) * 10) / 10;
+          }
+        } else {
+          for (var k = 0; k < bids.length && qtyLeft > 0; k++) {
+            var takeB = Math.min(bids[k].qty, qtyLeft);
+            bids[k].qty -= takeB;
+            qtyLeft -= takeB;
+            lastPrice = bids[k].price;
+          }
+          bids = bids.filter(function (row) { return row.qty > 0; });
+          while (bids.length < 5) {
+            var tailB = bids.length ? bids[bids.length - 1].price : lastPrice - 0.5;
+            bids.push({ price: Math.round((tailB - 0.5) * 10) / 10, qty: 18 + Math.floor(Math.random() * 45) });
+          }
+          asks[asks.length - 1].price = Math.round((lastPrice + 0.5) * 10) / 10;
+          for (var a = asks.length - 2; a >= 0; a--) {
+            asks[a].price = Math.round((asks[asks.length - 1].price + (asks.length - 1 - a) * 0.5) * 10) / 10;
+          }
+        }
+
+        // Update active candle
+        activeCandle.c = lastPrice;
+        activeCandle.h = Math.max(activeCandle.h, lastPrice);
+        activeCandle.l = Math.min(activeCandle.l, lastPrice);
+        tickCountInCandle++;
+
+        if (tickCountInCandle >= 12) {
+          candles.push({ o: activeCandle.o, h: activeCandle.h, l: activeCandle.l, c: activeCandle.c });
+          if (candles.length > 26) candles.shift();
+          activeCandle = { o: lastPrice, h: lastPrice, l: lastPrice, c: lastPrice };
+          tickCountInCandle = 0;
+        }
+
+        lastDirection = side;
+        var label = (side > 0 ? '外盤買進 ' : '內盤賣出 ') + size + ' 張 @ ' + lastPrice.toFixed(1);
+        renderOrderBookDOM(label, side);
+        drawCandles();
+      }
+
+      function renderOrderBookDOM(label, side) {
+        var maxQ = 1;
+        asks.concat(bids).forEach(function (r) { if (r.qty > maxQ) maxQ = r.qty; });
+
+        asksEl.innerHTML = asks.map(function (r) {
+          var pct = Math.min(100, Math.round((r.qty / maxQ) * 100));
+          return '<div class="ob-row ask"><div class="ob-bar" style="width:' + pct + '%"></div><span class="ob-price">' + r.price.toFixed(1) + '</span><span class="ob-qty">' + r.qty + '</span></div>';
+        }).join('');
+
+        bidsEl.innerHTML = bids.map(function (r) {
+          var pct = Math.min(100, Math.round((r.qty / maxQ) * 100));
+          return '<div class="ob-row bid"><div class="ob-bar" style="width:' + pct + '%"></div><span class="ob-price">' + r.price.toFixed(1) + '</span><span class="ob-qty">' + r.qty + '</span></div>';
+        }).join('');
+
+        lastPriceEl.textContent = lastPrice.toFixed(1);
+        lastPriceEl.className = 'num ' + (side > 0 ? 'up-text' : (side < 0 ? 'down-text' : ''));
+        tapeBadgeEl.textContent = label;
+        tapeBadgeEl.style.background = side > 0 ? 'var(--up-soft)' : (side < 0 ? 'var(--down-soft)' : 'var(--surface)');
+        tapeBadgeEl.style.color = side > 0 ? 'var(--up)' : (side < 0 ? 'var(--down)' : 'var(--muted)');
+        ohlcEl.textContent = 'O ' + activeCandle.o.toFixed(1) + '  H ' + activeCandle.h.toFixed(1) + '  L ' + activeCandle.l.toFixed(1) + '  C ' + activeCandle.c.toFixed(1);
+      }
+
+      function drawCandles() {
+        var info = prefs.setupHiDPICanvas(candleCanvas, 320);
+        if (!info) return;
+        var ctx = info.ctx;
+        var w = info.width;
+        var h = info.height;
+        var pal = prefs.getPalette();
+        ctx.clearRect(0, 0, w, h);
+
+        var all = candles.concat([activeCandle]);
+        var minP = Infinity;
+        var maxP = -Infinity;
+        all.forEach(function (c) {
+          if (c.l < minP) minP = c.l;
+          if (c.h > maxP) maxP = c.h;
+        });
+        var span = Math.max(2, maxP - minP);
+        minP -= span * 0.14;
+        maxP += span * 0.14;
+
+        var pad = { left: 16, right: 56, top: 20, bottom: 28 };
+        var plotW = w - pad.left - pad.right;
+        var plotH = h - pad.top - pad.bottom;
+
+        function yOf(price) {
+          return pad.top + ((maxP - price) / (maxP - minP)) * plotH;
+        }
+
+        // Price grid
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        for (var g = 0; g <= 4; g++) {
+          var pVal = minP + (maxP - minP) * (g / 4);
+          var gy = yOf(pVal);
+          ctx.strokeStyle = pal.grid;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, gy);
+          ctx.lineTo(w - pad.right, gy);
+          ctx.stroke();
+          ctx.fillStyle = pal.muted;
+          ctx.fillText(pVal.toFixed(1), w - pad.right + 6, gy + 4);
+        }
+
+        var slots = Math.max(20, all.length + 1);
+        var slotW = plotW / slots;
+        var bodyW = Math.max(6, Math.min(18, slotW * 0.62));
+
+        all.forEach(function (c, i) {
+          var isLive = i === all.length - 1;
+          var cx = pad.left + (i + 0.6) * slotW;
+          var isUp = c.c >= c.o;
+          var color = isUp ? pal.up : pal.down;
+
+          var yH = yOf(c.h);
+          var yL = yOf(c.l);
+          var yO = yOf(c.o);
+          var yC = yOf(c.c);
+
+          // Wick
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(cx, yH);
+          ctx.lineTo(cx, yL);
+          ctx.stroke();
+
+          // Body
+          var topY = Math.min(yO, yC);
+          var bodyH = Math.max(2, Math.abs(yC - yO));
+          ctx.fillStyle = color;
+          ctx.fillRect(cx - bodyW / 2, topY, bodyW, bodyH);
+
+          if (isLive) {
+            ctx.strokeStyle = pal.ink;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(cx - bodyW / 2 - 2, topY - 2, bodyW + 4, bodyH + 4);
+          }
+        });
+
+        // Live horizontal price dashed line
+        var lastY = yOf(lastPrice);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = lastDirection >= 0 ? pal.up : pal.down;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, lastY);
+        ctx.lineTo(w - pad.right, lastY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Live price tag
+        ctx.fillStyle = lastDirection >= 0 ? pal.up : pal.down;
+        ctx.fillRect(w - pad.right + 2, lastY - 10, 50, 20);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.fillText(lastPrice.toFixed(1), w - pad.right + 7, lastY + 4);
+      }
+
+      playObBtn.textContent = obPlaying ? '暫停盤中跳動' : '繼續盤中跳動';
+      playObBtn.addEventListener('click', function () {
+        obPlaying = !obPlaying;
+        playObBtn.textContent = obPlaying ? '暫停盤中跳動' : '繼續盤中跳動';
+      });
+      document.getElementById('ob-buy-btn').addEventListener('click', function () { executeTrade(1, 55); });
+      document.getElementById('ob-sell-btn').addEventListener('click', function () { executeTrade(-1, 55); });
+      document.getElementById('ob-reset-btn').addEventListener('click', resetMarket);
+
+      setInterval(function () {
+        if (!obPlaying) return;
+        var dir = Math.random() < 0.52 ? 1 : -1;
+        var sz = 8 + Math.floor(Math.random() * 26);
+        executeTrade(dir, sz);
+      }, 650);
+
+      resetMarket();
+
+      /* =====================================================================
+         MODULE 2: Compound Snowball & DRIP
+         ===================================================================== */
+      var compCanvas = document.getElementById('compound-canvas');
+      var compPlayBtn = document.getElementById('comp-play-btn');
+      var cIds = {
+        principal: document.getElementById('c-principal'),
+        monthly: document.getElementById('c-monthly'),
+        rate: document.getElementById('c-rate'),
+        div: document.getElementById('c-div'),
+        years: document.getElementById('c-years'),
+        inf: document.getElementById('c-inf')
+      };
+      var compProgress = 1; // 0..1
+      var compAnimId = null;
+
+      function getCompoundData() {
+        var principal = Number(cIds.principal.value);
+        var monthly = Number(cIds.monthly.value);
+        var rate = Number(cIds.rate.value);
+        var div = Math.min(rate, Number(cIds.div.value));
+        var years = Number(cIds.years.value);
+        var inf = Number(cIds.inf.value);
+
+        document.getElementById('c-principal-val').textContent = prefs.fmtMoney(principal);
+        document.getElementById('c-monthly-val').textContent = prefs.fmtMoney(monthly);
+        document.getElementById('c-rate-val').textContent = rate.toFixed(1) + '%';
+        document.getElementById('c-div-val').textContent = div.toFixed(1) + '%';
+        document.getElementById('c-years-val').textContent = years + ' 年';
+        document.getElementById('c-inf-val').textContent = inf.toFixed(1) + '%';
+        if (!compAnimId) compPlayBtn.textContent = '播放 ' + years + ' 年複利成長動畫';
+
+        return math.simulateCompound({
+          principal: principal,
+          monthlyContribution: monthly,
+          annualRate: rate,
+          dividendYield: div,
+          years: years,
+          inflationRate: inf
+        });
+      }
+
+      function drawCompound() {
+        var res = getCompoundData();
+        var pts = res.points;
+        var info = prefs.setupHiDPICanvas(compCanvas, 310);
+        if (!info) return;
+        var ctx = info.ctx;
+        var w = info.width;
+        var h = info.height;
+        var pal = prefs.getPalette();
+        ctx.clearRect(0, 0, w, h);
+
+        var maxVal = 100000;
+        pts.forEach(function (p) {
+          maxVal = Math.max(maxVal, p.drip, p.noDrip, p.contributed);
+        });
+        maxVal *= 1.08;
+
+        var pad = { left: 72, right: 24, top: 20, bottom: 36 };
+        var plotW = w - pad.left - pad.right;
+        var plotH = h - pad.top - pad.bottom;
+
+        function xOf(year) { return pad.left + (year / (pts.length - 1)) * plotW; }
+        function yOf(val) { return pad.top + plotH - (val / maxVal) * plotH; }
+
+        // Y Grid
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        for (var g = 0; g <= 4; g++) {
+          var v = maxVal * (g / 4);
+          var gy = yOf(v);
+          ctx.strokeStyle = pal.grid;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(w - pad.right, gy); ctx.stroke();
+          ctx.fillStyle = pal.muted;
+          var label = v >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : Math.round(v / 1000) + 'k';
+          ctx.fillText(label, pad.left - 8, gy + 4);
+        }
+
+        // X Axis ticks
+        ctx.textAlign = 'center';
+        var totalY = pts.length - 1;
+        var stepX = totalY <= 10 ? 2 : 5;
+        for (var yr = 0; yr <= totalY; yr += stepX) {
+          ctx.fillStyle = pal.muted;
+          ctx.fillText(yr + 'Y', xOf(yr), h - 12);
+        }
+
+        var maxIdxFloat = compProgress * (pts.length - 1);
+        var limitIdx = Math.floor(maxIdxFloat);
+        var frac = maxIdxFloat - limitIdx;
+
+        function getInterp(key) {
+          var arr = [];
+          for (var i = 0; i <= limitIdx; i++) {
+            arr.push({ x: xOf(pts[i].year), y: yOf(pts[i][key]), val: pts[i][key] });
+          }
+          if (limitIdx < pts.length - 1 && frac > 0) {
+            var pA = pts[limitIdx];
+            var pB = pts[limitIdx + 1];
+            var iv = pA[key] + (pB[key] - pA[key]) * frac;
+            var iy = pA.year + (pB.year - pA.year) * frac;
+            arr.push({ x: xOf(iy), y: yOf(iv), val: iv });
+          }
+          return arr;
+        }
+
+        function strokeSeries(arr, color, width, dash) {
+          if (arr.length < 2) return;
+          ctx.save();
+          if (dash) ctx.setLineDash(dash);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          arr.forEach(function (pt, idx) {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+          ctx.restore();
+          var lastPt = arr[arr.length - 1];
+          ctx.beginPath();
+          ctx.arc(lastPt.x, lastPt.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+        }
+
+        var sDrip = getInterp('drip');
+        var sNoDrip = getInterp('noDrip');
+        var sContrib = getInterp('contributed');
+        var sCash = getInterp('cashReal');
+
+        // Soft fill under DRIP
+        if (sDrip.length >= 2) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(sDrip[0].x, yOf(0));
+          sDrip.forEach(function (pt) { ctx.lineTo(pt.x, pt.y); });
+          ctx.lineTo(sDrip[sDrip.length - 1].x, yOf(0));
+          ctx.closePath();
+          ctx.fillStyle = pal.accentSoft;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        strokeSeries(sCash, pal.down, 2, [4, 4]);
+        strokeSeries(sContrib, pal.muted, 2, [6, 4]);
+        strokeSeries(sNoDrip, pal.gold, 2.4);
+        strokeSeries(sDrip, pal.accent, 3.2);
+
+        // Update numeric readouts at current animated point
+        var curContrib = sContrib[sContrib.length - 1].val;
+        var curDrip = sDrip[sDrip.length - 1].val;
+        var curNoDrip = sNoDrip[sNoDrip.length - 1].val;
+        var curCash = sCash[sCash.length - 1].val;
+
+        document.getElementById('m-contrib').textContent = prefs.fmtMoney(curContrib);
+        document.getElementById('m-drip').textContent = prefs.fmtMoney(curDrip);
+        document.getElementById('m-drip-gain').textContent = '淨複利獲利 ' + prefs.fmtSignedMoney(curDrip - curContrib);
+        document.getElementById('m-nodrip').textContent = prefs.fmtMoney(curNoDrip);
+        document.getElementById('m-drip-bonus').textContent = '少再投入少賺 ' + prefs.fmtMoney(Math.max(0, curDrip - curNoDrip));
+        document.getElementById('m-cash').textContent = prefs.fmtMoney(curCash);
+      }
+
+      Object.keys(cIds).forEach(function (k) {
+        cIds[k].addEventListener('input', function () {
+          compProgress = 1;
+          drawCompound();
+        });
+      });
+
+      document.getElementById('comp-presets').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-preset]');
+        if (!btn) return;
+        var btns = document.querySelectorAll('#comp-presets .seg-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+        btn.classList.add('active');
+        var p = btn.getAttribute('data-preset');
+        if (p === '0050') { cIds.rate.value = 8; cIds.div.value = 3.5; }
+        else if (p === 'spy') { cIds.rate.value = 9.5; cIds.div.value = 1.5; }
+        else if (p === 'div') { cIds.rate.value = 6.5; cIds.div.value = 5.5; }
+        compProgress = 1;
+        drawCompound();
+      });
+
+      compPlayBtn.addEventListener('click', function () {
+        if (compAnimId) {
+          window.cancelAnimationFrame(compAnimId);
+          compAnimId = null;
+        }
+        compProgress = 0.02;
+        var step = function () {
+          compProgress = Math.min(1, compProgress + 0.018);
+          drawCompound();
+          if (compProgress < 1) {
+            compAnimId = window.requestAnimationFrame(step);
+          } else {
+            compAnimId = null;
+            drawCompound();
+          }
+        };
+        compAnimId = window.requestAnimationFrame(step);
+      });
+
+      drawCompound();
+
+      /* =====================================================================
+         MODULE 3: EPS x P/E Valuation Scale
+         ===================================================================== */
+      var valCanvas = document.getElementById('valuation-canvas');
+      var vIds = {
+        eps: document.getElementById('v-eps'),
+        growth: document.getElementById('v-growth'),
+        pe1: document.getElementById('v-pe1'),
+        pe2: document.getElementById('v-pe2')
+      };
+
+      function drawValuation() {
+        var eps = Number(vIds.eps.value);
+        var growth = Number(vIds.growth.value);
+        var pe1 = Number(vIds.pe1.value);
+        var pe2 = Number(vIds.pe2.value);
+
+        document.getElementById('v-eps-val').textContent = eps.toFixed(1) + ' 元';
+        document.getElementById('v-growth-val').textContent = (growth >= 0 ? '+' : '') + growth + '%';
+        document.getElementById('v-pe1-val').textContent = pe1 + ' 倍';
+        document.getElementById('v-pe2-val').textContent = pe2 + ' 倍';
+
+        var res = math.evaluateValuation({ eps: eps, growthRate: growth, years: 3, currentPE: pe1, futurePE: pe2 });
+
+        document.getElementById('v-verdict-text').textContent = res.verdict;
+        var vBox = document.getElementById('v-verdict-box');
+        vBox.className = 'callout' + (res.totalReturnPct < -20 ? ' danger' : '');
+
+        document.getElementById('vm-now').textContent = res.currentPrice.toFixed(1);
+        document.getElementById('vm-eps2').textContent = res.futureEps.toFixed(1);
+        document.getElementById('vm-future').textContent = res.futurePrice.toFixed(1);
+        var retEl = document.getElementById('vm-ret');
+        retEl.textContent = prefs.fmtPct(res.totalReturnPct, 1);
+        retEl.className = 'metric-value ' + (res.totalReturnPct >= 0 ? 'up-text' : 'down-text');
+
+        var info = prefs.setupHiDPICanvas(valCanvas, 260);
+        if (!info) return;
+        var ctx = info.ctx;
+        var w = info.width;
+        var h = info.height;
+        var pal = prefs.getPalette();
+        ctx.clearRect(0, 0, w, h);
+
+        var maxP = Math.max(res.currentPrice, res.futurePrice, 100) * 1.18;
+        var pad = { left: 48, right: 32, top: 34, bottom: 44 };
+        var plotH = h - pad.top - pad.bottom;
+
+        // Draw 3 step bars: Current Price -> Earnings-only Price -> Final Price (with P/E shift)
+        var earningsOnlyPrice = res.futureEps * pe1;
+        var bars = [
+          { label: '目前股價', sub: 'EPS ' + eps.toFixed(1) + ' × ' + pe1 + 'x', val: res.currentPrice, color: pal.muted },
+          { label: '僅計獲利變動', sub: 'EPS ' + res.futureEps.toFixed(1) + ' × ' + pe1 + 'x', val: earningsOnlyPrice, color: pal.gold },
+          { label: '雙擊/雙殺終值', sub: 'EPS ' + res.futureEps.toFixed(1) + ' × ' + pe2 + 'x', val: res.futurePrice, color: res.totalReturnPct >= 0 ? pal.up : pal.down }
+        ];
+
+        var colW = (w - pad.left - pad.right) / 3;
+        var barW = Math.min(82, colW * 0.56);
+
+        // Baseline
+        ctx.strokeStyle = pal.axis;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top + plotH);
+        ctx.lineTo(w - pad.right, pad.top + plotH);
+        ctx.stroke();
+
+        bars.forEach(function (b, i) {
+          var cx = pad.left + colW * (i + 0.5);
+          var bh = Math.max(4, (b.val / maxP) * plotH);
+          var topY = pad.top + plotH - bh;
+
+          ctx.fillStyle = b.color;
+          ctx.fillRect(cx - barW / 2, topY, barW, bh);
+
+          ctx.fillStyle = pal.ink;
+          ctx.font = '700 13px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(b.val.toFixed(1), cx, topY - 8);
+
+          ctx.font = '600 12px "Noto Sans TC", sans-serif';
+          ctx.fillText(b.label, cx, pad.top + plotH + 18);
+          ctx.fillStyle = pal.muted;
+          ctx.font = '11px "JetBrains Mono", monospace';
+          ctx.fillText(b.sub, cx, pad.top + plotH + 34);
+        });
+      }
+
+      Object.keys(vIds).forEach(function (k) {
+        vIds[k].addEventListener('input', drawValuation);
+      });
+
+      document.getElementById('val-presets').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-val]');
+        if (!btn) return;
+        var btns = document.querySelectorAll('#val-presets .seg-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+        btn.classList.add('active');
+        var v = btn.getAttribute('data-val');
+        if (v === 'double-win') { vIds.growth.value = 18; vIds.pe1.value = 15; vIds.pe2.value = 24; }
+        else if (v === 'double-kill') { vIds.growth.value = -12; vIds.pe1.value = 28; vIds.pe2.value = 13; }
+        else { vIds.growth.value = 10; vIds.pe1.value = 18; vIds.pe2.value = 18; }
+        drawValuation();
+      });
+
+      drawValuation();
+
+      function redrawAll() {
+        renderOrderBookDOM(tapeBadgeEl.textContent, lastDirection);
+        drawCandles();
+        drawCompound();
+        drawValuation();
+      }
+      prefs.onChange(redrawAll);
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(redrawAll);
+        ro.observe(candleCanvas.parentElement);
+        ro.observe(compCanvas.parentElement);
+        ro.observe(valCanvas.parentElement);
+      }
+    })();
+  </script>
+</body>
+</html>

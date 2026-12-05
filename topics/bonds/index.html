@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>債券（Bonds）互動圖解｜投資工具互動研究室</title>
+  <meta name="description" content="透過票息現金流瀑布動畫、利率與債價機械蹺蹺板、2 年 vs 20 年存續期間對決，以及殖利率曲線型態變形，深入理解固定收益投資。">
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <style>
+    .seesaw-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .seesaw-svg {
+      width: 100%;
+      height: auto;
+      max-height: 185px;
+    }
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .rating-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+    .rating-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    @media (max-width: 780px) {
+      .rating-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="site-nav-mount"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">02 / FIXED INCOME &amp; DURATION</span>
+        <h1>債券（Bonds）：票息、利率蹺蹺板與存續期間</h1>
+        <p class="hero-lead">
+          債券本質上是「你借錢給政府或企業，對方定期支付利息，到期歸還本金」。雖然持有至到期能鎖定殖利率，但在到期前的二級市場價格會與「市場利率」呈現劇烈的反向蹺蹺板關係。
+        </p>
+        <div class="tag-row">
+          <span class="meta-tag"><strong>台灣標的：</strong>元大美債20年 (00679B) / 國泰20年美債 (00687B)</span>
+          <span class="meta-tag"><strong>美國標的：</strong>US 10Y Treasury / iShares 20+ Year (TLT)</span>
+          <span class="meta-tag"><strong>核心公式：</strong>價格與殖利率呈反向凸性關係</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 1: Coupon Cashflow Timeline -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">01 / 動態入門：固定收益的節奏</span>
+            <h2>票息現金流瀑布動畫</h2>
+            <p class="section-desc">假設買進面額 US$1,000 的債券（每半年配息一次）。按下「播放持有至到期」，觀察每期固定票息如何穩健入帳，以及最後一期如何一次領回全部本金。</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="cf-play-btn">播放持有至到期</button>
+            <button type="button" class="btn" id="cf-reset-btn">重設進度</button>
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <div class="panel">
+            <div class="control-group">
+              <div class="control-label"><span>債券票面利率 (Coupon Rate)</span><span class="control-val" id="b-coupon-val">4.5%</span></div>
+              <input type="range" id="b-coupon" min="1" max="8" step="0.5" value="4.5">
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>債券到期年期 (Maturity)</span><span class="control-val" id="b-years-val">5 年 (10 期)</span></div>
+              <input type="range" id="b-years" min="2" max="10" step="1" value="5">
+            </div>
+            <div class="metric-grid" style="grid-template-columns: 1fr 1fr;">
+              <div class="metric-box">
+                <div class="metric-label">每半年領取利息</div>
+                <div class="metric-value accent-text" id="cf-per-coupon">US$22.50</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">目前已累積領息</div>
+                <div class="metric-value gold-text" id="cf-acc-cash">US$0.00</div>
+              </div>
+            </div>
+            <div class="callout">
+              <strong>到期保本前提：</strong>只要發債機構（如美國政府）不違約，無論期間市場價格如何上下波動，持有至到期日必定能拿回完整面額本金（100% Par Value）。
+            </div>
+          </div>
+
+          <div class="stage-panel">
+            <div class="stage-header">
+              <h3 class="stage-title">半年期現金流脈衝時間軸（面額 US$1,000）</h3>
+              <div class="legend-inline">
+                <span class="legend-item"><span class="legend-dot" style="background: var(--gold)"></span>每期票息</span>
+                <span class="legend-item"><span class="legend-dot" style="background: var(--accent)"></span>到期返還本金</span>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="cashflow-canvas" aria-label="債券票息現金流時間軸動畫"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 2: Seesaw & 2Y vs 20Y Duration Showdown -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">02 / 核心物理機制：為什麼升息債價會大跌？</span>
+            <h2>利率與債價蹺蹺板 ＋ 長短債存續期間對決</h2>
+            <p class="section-desc">想像你手上有票面利率 4.0% 的舊債券，但市場新發行的公債殖利率突然升到 5.5%：大家只願意打折買你的舊債。年期越長的債券，受利率變動影響的「存續期間（Duration）」槓桿越大！</p>
+          </div>
+          <div class="seg-group" id="yield-presets">
+            <button type="button" class="seg-btn active" data-y="4.0">平價發行 (4.0%)</button>
+            <button type="button" class="seg-btn" data-y="5.5">暴力升息 (+1.5%)</button>
+            <button type="button" class="seg-btn" data-y="2.5">降息循環 (-1.5%)</button>
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <div class="panel">
+            <div class="control-group">
+              <div class="control-label"><span>市場殖利率 (Market Yield)</span><span class="control-val" id="d-yield-val">4.00%</span></div>
+              <input type="range" id="d-yield" min="1.5" max="7.5" step="0.1" value="4.0">
+            </div>
+
+            <div class="seesaw-box">
+              <svg class="seesaw-svg" viewBox="0 0 320 155" role="img" aria-label="市場利率與債券價格蹺蹺板">
+                <polygon points="160,115 142,145 178,145" fill="var(--border-strong)" />
+                <g id="seesaw-beam" transform="rotate(0 160 115)" style="transition: transform 220ms cubic-bezier(0.2,0.8,0.2,1);">
+                  <rect x="30" y="109" width="260" height="8" rx="4" fill="var(--ink-2)" />
+                  <!-- Left Weight: Market Yield -->
+                  <rect x="44" y="68" width="76" height="38" rx="6" fill="var(--gold-soft)" stroke="var(--gold)" stroke-width="2" />
+                  <text x="82" y="84" text-anchor="middle" font-size="10" fill="var(--ink-2)">市場利率</text>
+                  <text id="svg-yield-txt" x="82" y="99" text-anchor="middle" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace" fill="var(--ink)">4.0%</text>
+                  <!-- Right Weight: 20Y Bond Price -->
+                  <rect x="200" y="68" width="76" height="38" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+                  <text x="238" y="84" text-anchor="middle" font-size="10" fill="var(--ink-2)">20Y 長債價格</text>
+                  <text id="svg-price-txt" x="238" y="99" text-anchor="middle" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace" fill="var(--ink)">100.0</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="metric-grid" style="grid-template-columns: 1fr 1fr; margin-top: 0;">
+              <div class="metric-box">
+                <div class="metric-label">2 年短債價格 (面額 100)</div>
+                <div class="metric-value" id="m-p2">100.00</div>
+                <div class="metric-sub" id="m-d2">修正存續期間 1.9 年</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">20 年長債價格 (面額 100)</div>
+                <div class="metric-value" id="m-p20">100.00</div>
+                <div class="metric-sub" id="m-d20">修正存續期間 13.6 年</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-panel">
+            <div class="stage-header">
+              <h3 class="stage-title">2 年短債 vs 20 年長債：利率衝擊價格曲線（凸性比較）</h3>
+              <div class="legend-inline">
+                <span class="legend-item"><span class="legend-dot" style="background: var(--gold)"></span>2 年期短債</span>
+                <span class="legend-item"><span class="legend-dot" style="background: var(--accent)"></span>20 年期長債 (TLT/00679B)</span>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="duration-canvas" aria-label="長短債價格與殖利率敏感度曲線"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 3: Animated Yield Curve Morphing -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">03 / 進階總經風向球</span>
+            <h2>殖利率曲線（Yield Curve）動態變形</h2>
+            <p class="section-desc">比較美國公債從 3 個月到 30 年期的利率結構。當短天期利率高於長天期時稱為「殖利率倒掛」，歷史上常被視為景氣降溫與降息循環的前兆。</p>
+          </div>
+          <div class="seg-group" id="yc-presets">
+            <button type="button" class="seg-btn active" data-yc="normal">正常擴張（正斜率）</button>
+            <button type="button" class="seg-btn" data-yc="flat">升息末端（平坦化）</button>
+            <button type="button" class="seg-btn" data-yc="inverted">衰退警訊（倒掛 Inverted）</button>
+            <button type="button" class="seg-btn" data-yc="steep">降息啟動（牛市陡峭）</button>
+          </div>
+        </div>
+
+        <div class="split-layout wide-left">
+          <div class="stage-panel">
+            <div class="stage-header">
+              <h3 class="stage-title">3M – 30Y 美國公債殖利率曲線平滑切換</h3>
+              <span class="num muted-text" id="yc-spread-badge">10Y − 2Y 利差：+0.80%</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="yc-canvas" aria-label="殖利率曲線動態變形圖"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <span class="topic-badge" id="yc-tag">Normal Yield Curve</span>
+            <h3 id="yc-title" style="margin-top: 8px;">正常擴張（正斜率）</h3>
+            <p id="yc-desc" style="font-size: 0.92rem;">
+              借款時間越長，投資人要求的通膨與時間風險補償越高，因此 10 年期與 30 年期殖利率明顯高於 3 個月與 2 年期，反映經濟溫和擴張、銀行放貸意願健康。
+            </p>
+            <div class="callout" id="yc-action">
+              <strong>債市觀察重點：</strong>此階段短債領取穩定票息、股市通常表現良好，長天期公債主要扮演投資組合穩定器。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 4: Credit Rating & Yield Spread Ladder -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">04 / 信用風險階梯</span>
+            <h2>公債、投資等級債與非投資等級債的取捨</h2>
+          </div>
+        </div>
+
+        <div class="rating-grid">
+          <article class="rating-card">
+            <span class="rating-pill">AAA – AA ・ 主權公債</span>
+            <h3>美國公債（US Treasuries）</h3>
+            <p style="font-size: 0.9rem;">幾乎零信用違約風險，是全球金融市場的「無風險利率基準」。股市恐慌崩盤時常吸引避險資金流入，具備最佳股債負相關保護。</p>
+            <div class="muted-text num" style="font-size: 0.8rem;">違約率：極低｜利差：基準 0 bps</div>
+          </article>
+          <article class="rating-card">
+            <span class="rating-pill">A – BBB ・ 投資等級債</span>
+            <h3>大型龍頭企業公司債 (IG)</h3>
+            <p style="font-size: 0.9rem;">如蘋果、微軟、金融巨頭發行的債券。殖利率通常比公債高出 0.8%–1.8%，兼顧穩定現金流與可控信用風險。</p>
+            <div class="muted-text num" style="font-size: 0.8rem;">違約率：低｜利差：+80 ~ +180 bps</div>
+          </article>
+          <article class="rating-card">
+            <span class="rating-pill">BB 以下 ・ 非投資等級債</span>
+            <h3>高收益／非投資等級債 (HY)</h3>
+            <p style="font-size: 0.9rem;">票面利率高（+3.5% 以上利差），但景氣衰退時企業違約風險驟升，走勢反而會像「股票」一樣同步下跌，較難在崩盤時提供避險。</p>
+            <div class="muted-text num" style="font-size: 0.8rem;">違約率：較高｜股債相關性：偏高</div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-pager-mount"></div>
+  <div id="site-footer-mount"></div>
+
+  <script src="../../shared/topics.js"></script>
+  <script src="../../shared/prefs.js"></script>
+  <script src="../../shared/nav.js"></script>
+  <script src="../../shared/finance-math.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      window.InvestNav.init({ activeId: 'bonds', basePath: '../..' });
+
+      var prefs = window.InvestPrefs;
+      var math = window.FinanceMath;
+
+      /* =====================================================================
+         MODULE 1: Coupon Cashflow Timeline Animation
+         ===================================================================== */
+      var cfCanvas = document.getElementById('cashflow-canvas');
+      var bCoupon = document.getElementById('b-coupon');
+      var bYears = document.getElementById('b-years');
+      var cfProgress = 1; // 0..1
+      var cfAnim = null;
+
+      function updateCashflowLabels() {
+        var cRate = Number(bCoupon.value);
+        var yrs = Number(bYears.value);
+        var periods = yrs * 2;
+        var perCoupon = (1000 * (cRate / 100)) / 2;
+        document.getElementById('b-coupon-val').textContent = cRate.toFixed(1) + '%';
+        document.getElementById('b-years-val').textContent = yrs + ' 年 (' + periods + ' 期)';
+        document.getElementById('cf-per-coupon').textContent = 'US$' + perCoupon.toFixed(2);
+        var paidPeriods = Math.floor(cfProgress * periods);
+        document.getElementById('cf-acc-cash').textContent = 'US$' + (paidPeriods * perCoupon).toFixed(2);
+      }
+
+      function drawCashflow() {
+        updateCashflowLabels();
+        var cRate = Number(bCoupon.value);
+        var yrs = Number(bYears.value);
+        var periods = yrs * 2;
+        var perCoupon = (1000 * (cRate / 100)) / 2;
+
+        var info = prefs.setupHiDPICanvas(cfCanvas, 290);
+        if (!info) return;
+        var ctx = info.ctx;
+        var w = info.width;
+        var h = info.height;
+        var pal = prefs.getPalette();
+        ctx.clearRect(0, 0, w, h);
+
+        var pad = { left: 46, right: 32, top: 34, bottom: 44 };
+        var plotW = w - pad.left - pad.right;
+        var baseY = h - pad.bottom;
+        var maxBarH = h - pad.top - pad.bottom - 16;
+
+        // Baseline
+        ctx.strokeStyle = pal.axis;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, baseY);
+        ctx.lineTo(w - pad.right, baseY);
+        ctx.stroke();
+
+        // Initial Outflow bar at T=0 (-1000 note)
+        ctx.fillStyle = pal.muted;
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('T=0 買入', pad.left, baseY + 18);
+        ctx.fillText('-US$1,000', pad.left, baseY + 32);
+
+        var slotW = plotW / (periods + 0.5);
+        var barW = Math.max(8, Math.min(26, slotW * 0.56));
+        var activeCount = cfProgress * periods;
+
+        for (var p = 1; p <= periods; p++) {
+          var cx = pad.left + p * slotW;
+          var isLast = p === periods;
+          var reached = activeCount >= p;
+          var partial = !reached && activeCount > (p - 1) ? (activeCount - (p - 1)) : (reached ? 1 : 0);
+
+          var couponH = Math.max(24, (perCoupon / 45) * 44);
+          var prinH = isLast ? (maxBarH - couponH) : 0;
+
+          // Ghost background
+          ctx.fillStyle = pal.surfaceSubtle;
+          ctx.fillRect(cx - barW / 2, baseY - couponH - prinH, barW, couponH + prinH);
+
+          if (partial > 0) {
+            if (isLast) {
+              var drawPrin = prinH * partial;
+              ctx.fillStyle = pal.accent;
+              ctx.fillRect(cx - barW / 2, baseY - drawPrin, barW, drawPrin);
+            }
+            var drawCoup = couponH * partial;
+            ctx.fillStyle = pal.gold;
+            ctx.fillRect(cx - barW / 2, baseY - (isLast ? prinH * partial : 0) - drawCoup, barW, drawCoup);
+          }
+
+          if (p % 2 === 0 || periods <= 10) {
+            ctx.fillStyle = reached ? pal.ink : pal.muted;
+            ctx.font = '11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText((p / 2) + 'Y', cx, baseY + 18);
+          }
+
+          if (isLast && partial > 0.7) {
+            ctx.fillStyle = pal.accent;
+            ctx.font = '700 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText('本金 +$1,000 + 末期息', cx + barW / 2, baseY - prinH - couponH - 8);
+          }
+        }
+
+        // Animated progress cursor
+        var cursorX = pad.left + Math.min(periods, activeCount) * slotW;
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = pal.accent;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cursorX, pad.top);
+        ctx.lineTo(cursorX, baseY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      document.getElementById('cf-play-btn').addEventListener('click', function () {
+        if (cfAnim) window.cancelAnimationFrame(cfAnim);
+        cfProgress = 0.02;
+        var tickCf = function () {
+          cfProgress = Math.min(1, cfProgress + 0.012);
+          drawCashflow();
+          if (cfProgress < 1) {
+            cfAnim = window.requestAnimationFrame(tickCf);
+          } else {
+            cfAnim = null;
+          }
+        };
+        cfAnim = window.requestAnimationFrame(tickCf);
+      });
+      document.getElementById('cf-reset-btn').addEventListener('click', function () {
+        if (cfAnim) { window.cancelAnimationFrame(cfAnim); cfAnim = null; }
+        cfProgress = 0;
+        drawCashflow();
+      });
+      bCoupon.addEventListener('input', drawCashflow);
+      bYears.addEventListener('input', drawCashflow);
+      drawCashflow();
+
+      /* =====================================================================
+         MODULE 2: Seesaw & 2Y vs 20Y Duration Showdown
+         ===================================================================== */
+      var durCanvas = document.getElementById('duration-canvas');
+      var dYieldSlider = document.getElementById('d-yield');
+      var seesawBeam = document.getElementById('seesaw-beam');
+      var svgYieldTxt = document.getElementById('svg-yield-txt');
+      var svgPriceTxt = document.getElementById('svg-price-txt');
+
+      function drawDuration() {
+        var mYield = Number(dYieldSlider.value);
+        document.getElementById('d-yield-val').textContent = mYield.toFixed(2) + '%';
+
+        var b2 = math.bondPricing({ faceValue: 100, couponRate: 4.0, marketYield: mYield, years: 2 });
+        var b20 = math.bondPricing({ faceValue: 100, couponRate: 4.0, marketYield: mYield, years: 20 });
+
+        document.getElementById('m-p2').textContent = b2.price.toFixed(2);
+        document.getElementById('m-d2').textContent = '修正存續期間 ' + b2.modifiedDuration.toFixed(1) + ' 年 (' + prefs.fmtPct(b2.price - 100, 1) + ')';
+        var p20El = document.getElementById('m-p20');
+        p20El.textContent = b20.price.toFixed(2);
+        p20El.className = 'metric-value ' + (b20.price >= 100 ? 'up-text' : 'down-text');
+        document.getElementById('m-d20').textContent = '修正存續期間 ' + b20.modifiedDuration.toFixed(1) + ' 年 (' + prefs.fmtPct(b20.price - 100, 1) + ')';
+
+        // Seesaw tilt: higher market yield => left side heavier (negative angle counter-clockwise tilts left down)
+        var angle = Math.max(-16, Math.min(16, -(mYield - 4.0) * 4.5));
+        seesawBeam.setAttribute('transform', 'rotate(' + angle.toFixed(2) + ' 160 115)');
+        svgYieldTxt.textContent = mYield.toFixed(1) + '%';
+        svgPriceTxt.textContent = b20.price.toFixed(1);
+
+        var info = prefs.setupHiDPICanvas(durCanvas, 320);
+        if (!info) return;
+        var ctx = info.ctx;
+        var w = info.width;
+        var h = info.height;
+        var pal = prefs.getPalette();
+        ctx.clearRect(0, 0, w, h);
+
+        var pad = { left: 54, right: 26, top: 24, bottom: 40 };
+        var plotW = w - pad.left - pad.right;
+        var plotH = h - pad.top - pad.bottom;
+
+        var yMin = 1.5, yMax = 7.5;
+        var pMin = 60, pMax = 150;
+
+        function xOf(y) { return pad.left + ((y - yMin) / (yMax - yMin)) * plotW; }
+        function yOf(p) { return pad.top + ((pMax - p) / (pMax - pMin)) * plotH; }
+
+        // Grid
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        [60, 80, 100, 120, 140].forEach(function (pv) {
+          var py = yOf(pv);
+          ctx.strokeStyle = pv === 100 ? pal.axis : pal.grid;
+          ctx.lineWidth = pv === 100 ? 1.2 : 1;
+          ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(w - pad.right, py); ctx.stroke();
+          ctx.fillStyle = pal.muted;
+          ctx.fillText(pv.toString(), pad.left - 8, py + 4);
+        });
+
+        ctx.textAlign = 'center';
+        [1.5, 3.0, 4.0, 5.5, 7.0].forEach(function (yv) {
+          var xx = xOf(yv);
+          ctx.strokeStyle = pal.grid;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(xx, pad.top); ctx.lineTo(xx, pad.top + plotH); ctx.stroke();
+          ctx.fillStyle = pal.muted;
+          ctx.fillText(yv.toFixed(1) + '%', xx, h - 14);
+        });
+
+        // Plot 2Y curve and 20Y curve
+        function drawCurve(yrs, color, lw) {
+          ctx.beginPath();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lw;
+          for (var i = 0; i <= 60; i++) {
+            var yv = yMin + (yMax - yMin) * (i / 60);
+            var pr = math.bondPricing({ faceValue: 100, couponRate: 4.0, marketYield: yv, years: yrs }).price;
+            var px = xOf(yv);
+            var py = yOf(Math.max(pMin, Math.min(pMax, pr)));
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        drawCurve(2, pal.gold, 2.5);
+        drawCurve(20, pal.accent, 3.2);
+
+        // Vertical line at current market yield
+        var curX = xOf(mYield);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = pal.ink2;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(curX, pad.top);
+        ctx.lineTo(curX, pad.top + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        // Dots
+        var py2 = yOf(b2.price);
+        var py20 = yOf(Math.max(pMin, Math.min(pMax, b20.price)));
+        ctx.beginPath(); ctx.arc(curX, py2, 5.5, 0, Math.PI * 2); ctx.fillStyle = pal.gold; ctx.fill();
+        ctx.beginPath(); ctx.arc(curX, py20, 6.5, 0, Math.PI * 2); ctx.fillStyle = pal.accent; ctx.fill();
+
+        ctx.fillStyle = pal.ink;
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.textAlign = curX > w * 0.72 ? 'right' : 'left';
+        var off = curX > w * 0.72 ? -10 : 10;
+        ctx.fillText('20Y: ' + b20.price.toFixed(1), curX + off, py20 - 8);
+        ctx.fillText('2Y: ' + b2.price.toFixed(1), curX + off, py2 + 16);
+      }
+
+      dYieldSlider.addEventListener('input', function () {
+        var btns = document.querySelectorAll('#yield-presets .seg-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+        drawDuration();
+      });
+
+      document.getElementById('yield-presets').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-y]');
+        if (!btn) return;
+        var btns = document.querySelectorAll('#yield-presets .seg-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+        btn.classList.add('active');
+        dYieldSlider.value = btn.getAttribute('data-y');
+        drawDuration();
+      });
+      drawDuration();
+
+      /* =====================================================================
+         MODULE 3: Yield Curve Smooth Morphing
+         ===================================================================== */
+      var ycCanvas = document.getElementById('yc-canvas');
+      var TENORS = ['3M', '1Y', '2Y', '5Y', '10Y', '30Y'];
+      var YC_DATA = {
+        normal: {
+          tag: 'Normal Yield Curve',
+          title: '正常擴張（正斜率）',
+          desc: '借款時間越長，投資人要求的通膨與時間風險補償越高，因此 10 年期與 30 年期殖利率明顯高於短端利率，反映經濟溫和擴張、銀行放貸利潤健康。',
+          action: '債市觀察重點：長天期債券提供較高票息與長期資本利得緩衝，適合與股票進行均衡配置。',
+          rates: [3.10, 3.35, 3.60, 4.05, 4.40, 4.75]
+        },
+        flat: {
+          tag: 'Flat Yield Curve',
+          title: '升息末端（曲線平坦化）',
+          desc: '央行多次升息推高了 3 個月與 2 年期短端利率，但市場對未來景氣成長轉趨保守，長端利率不再上衝，整條曲線趨近水平。',
+          action: '債市觀察重點：短天期公債或貨幣市場工具殖利率極具吸引力，同時開始留意鎖定中長天期高息的時機。',
+          rates: [4.85, 4.75, 4.65, 4.58, 4.60, 4.70]
+        },
+        inverted: {
+          tag: 'Inverted Yield Curve',
+          title: '衰退警訊（殖利率倒掛）',
+          desc: '短期資金利率被緊縮政策推至高點，長端利率卻因市場預期未來不得不降息救經濟而提前滑落（10Y 低於 2Y），過去數十年常領先經濟衰退 6–18 個月出現。',
+          action: '債市觀察重點：歷史經驗顯示「倒掛解除並重新轉陡（解倒掛）」時，往往正是景氣壓力浮現與長債走強的關鍵轉折。',
+          rates: [5.40, 5.15, 4.85, 4.25, 4.05, 4.20]
+        },
+        steep: {
+          tag: 'Bull Steepening',
+          title: '降息啟動（牛市陡峭）',
+          desc: '經濟放緩促使央行快速降息，3 個月與 2 年期短端利率大幅跳水；長天期殖利率隨之回落並帶動長債價格出現強勁上漲波段。',
+          action: '債市觀察重點：降息循環初期，中長存續期間公債（7–20 年）常具備資本利得與避險雙重表現空間。',
+          rates: [2.60, 2.75, 2.95, 3.45, 3.85, 4.30]
+        }
+      };
+
+      var currentRates = YC_DATA.normal.rates.slice();
+      var targetRates = YC_DATA.normal.rates.slice();
+      var ycAnimId = null;
+
+      function applyYcPreset(key) {
+        var d = YC_DATA[key] || YC_DATA.normal;
+        targetRates = d.rates.slice();
+        document.getElementById('yc-tag').textContent = d.tag;
+        document.getElementById('yc-title').textContent = d.title;
+        document.getElementById('yc-desc').textContent = d.desc;
+        document.getElementById('yc-action').innerHTML = '<strong>債市觀察重點：</strong>' + d.action.replace('債市觀察重點：', '');
+
+        var spread = d.rates[4] - d.rates[2]; // 10Y - 2Y
+        var spEl = document.getElementById('yc-spread-badge');
+        spEl.textContent = '10Y − 2Y 利差：' + (spread >= 0 ? '+' : '') + spread.toFixed(2) + '%';
+        spEl.className = 'num ' + (spread < 0 ? 'down-text' : 'accent-text');
+
+        if (ycAnimId) window.cancelAnimationFrame(ycAnimId);
+        var stepMorph = function () {
+          var done = true;
+          for (var i = 0; i < currentRates.length; i++) {
+            var diff = targetRates[i] - currentRates[i];
+            if (Math.abs(diff) > 0.005) {
+              currentRates[i] += diff * 0.16;
+              done = false;
+            } else {
+              currentRates[i] = targetRates[i];
+            }
+          }
+          drawYc();
+          if (!done && !prefs.prefersReducedMotion()) {
+            ycAnimId = window.requestAnimationFrame(stepMorph);
+          } else {
+            currentRates = targetRates.slice();
+            drawYc();
+            ycAnimId = null;
+          }
+        };
+        ycAnimId = window.requestAnimationFrame(stepMorph);
+      }
+
+      function drawYc() {
+        var info = prefs.setupHiDPICanvas(ycCanvas, 290);
+        if (!info) return;
+        var ctx = info.ctx;
+        var w = info.width;
+        var h = info.height;
+        var pal = prefs.getPalette();
+        ctx.clearRect(0, 0, w, h);
+
+        var pad = { left: 50, right: 30, top: 28, bottom: 38 };
+        var plotW = w - pad.left - pad.right;
+        var plotH = h - pad.top - pad.bottom;
+        var rMin = 2.0, rMax = 6.0;
+
+        function xOf(idx) { return pad.left + (idx / (TENORS.length - 1)) * plotW; }
+        function yOf(rate) { return pad.top + ((rMax - rate) / (rMax - rMin)) * plotH; }
+
+        // Y grid
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        for (var r = 2; r <= 6; r++) {
+          var gy = yOf(r);
+          ctx.strokeStyle = pal.grid;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(w - pad.right, gy); ctx.stroke();
+          ctx.fillStyle = pal.muted;
+          ctx.fillText(r.toFixed(1) + '%', pad.left - 8, gy + 4);
+        }
+
+        // X labels
+        ctx.textAlign = 'center';
+        TENORS.forEach(function (t, i) {
+          ctx.fillStyle = pal.muted;
+          ctx.fillText(t, xOf(i), h - 14);
+        });
+
+        var isInverted = currentRates[4] < currentRates[2];
+        var lineColor = isInverted ? pal.danger : pal.accent;
+
+        // Area under curve
+        ctx.beginPath();
+        ctx.moveTo(xOf(0), yOf(rMin));
+        currentRates.forEach(function (val, i) { ctx.lineTo(xOf(i), yOf(val)); });
+        ctx.lineTo(xOf(TENORS.length - 1), yOf(rMin));
+        ctx.closePath();
+        ctx.fillStyle = isInverted ? pal.dangerSoft || 'rgba(201,59,59,0.12)' : pal.accentSoft;
+        ctx.fill();
+
+        // Smooth spline curve
+        ctx.beginPath();
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = 3;
+        for (var i = 0; i < currentRates.length; i++) {
+          var x = xOf(i);
+          var y = yOf(currentRates[i]);
+          if (i === 0) ctx.moveTo(x, y);
+          else {
+            var prevX = xOf(i - 1);
+            var prevY = yOf(currentRates[i - 1]);
+            var midX = (prevX + x) / 2;
+            ctx.bezierCurveTo(midX, prevY, midX, y, x, y);
+          }
+        }
+        ctx.stroke();
+
+        // Data points + values
+        currentRates.forEach(function (val, i) {
+          var px = xOf(i);
+          var py = yOf(val);
+          ctx.beginPath();
+          ctx.arc(px, py, 5, 0, Math.PI * 2);
+          ctx.fillStyle = pal.surface;
+          ctx.fill();
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = lineColor;
+          ctx.stroke();
+
+          ctx.fillStyle = pal.ink;
+          ctx.font = '600 11px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(val.toFixed(2) + '%', px, py - 11);
+        });
+      }
+
+      document.getElementById('yc-presets').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-yc]');
+        if (!btn) return;
+        var btns = document.querySelectorAll('#yc-presets .seg-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+        btn.classList.add('active');
+        applyYcPreset(btn.getAttribute('data-yc'));
+      });
+      applyYcPreset('normal');
+
+      function redrawAll() {
+        drawCashflow();
+        drawDuration();
+        drawYc();
+      }
+      prefs.onChange(redrawAll);
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(redrawAll);
+        ro.observe(cfCanvas.parentElement);
+        ro.observe(durCanvas.parentElement);
+        ro.observe(ycCanvas.parentElement);
+      }
+    })();
+  </script>
+</body>
+</html>

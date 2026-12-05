@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>期貨（Futures）互動圖解｜投資工具互動研究室</title>
+  <meta name="description" content="透過結算所每日洗價現金流動畫、保證金水位計與斷頭模擬器（微台/小台/大台/MES），以及正逆價差收斂動畫，透視期貨槓桿與風險。">
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <style>
+    .tank-grid {
+      display: grid;
+      grid-template-columns: minmax(210px, 240px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+    .tank-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .fut-metrics-2x2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (max-width: 720px) {
+      .tank-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .fut-metrics-2x2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="site-nav-mount"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">03 / FUTURES &amp; LEVERAGE</span>
+        <h1>期貨（Futures）：每日洗價、保證金與基差收斂</h1>
+        <p class="hero-lead">
+          期貨是一種約定「在未來特定日期，以約定價格買賣標的物」的標準化合約。只需存入約 5%–15% 的保證金即可操作整口合約價值，兼具多空雙向與避險功能，但也伴隨逐日結算的追繳與斷頭風險。
+        </p>
+        <div class="tag-row">
+          <span class="meta-tag"><strong>台灣標的：</strong>微台指 (TMF) / 小台指 (MTX) / 大台指 (TX)</span>
+          <span class="meta-tag"><strong>美國標的：</strong>微型標普 (MES) / 微型那指 (MNQ)</span>
+          <span class="meta-tag"><strong>核心機制：</strong>高槓桿 × 每日洗價 × 到期結算</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 1: Mark-to-Market Daily Settlement Flow -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">01 / 動態入門：零和遊戲的資金輸送帶</span>
+            <h2>避險者 × 投機者 × 結算所「每日洗價」動畫</h2>
+            <p class="section-desc">期貨並非等到到期才算總帳！每個交易日收盤，期貨結算所（Clearinghouse）都會依結算價進行「每日洗價（Mark-to-Market）」，即時把輸家的保證金轉給贏家，確保沒有違約風險。</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="mtm-auto-btn">暫停自動洗價</button>
+            <button type="button" class="btn btn-up" id="mtm-up-btn">模擬收盤上漲 (+120點)</button>
+            <button type="button" class="btn btn-down" id="mtm-down-btn">模擬收盤下跌 (-120點)</button>
+          </div>
+        </div>
+
+        <div class="stage-panel">
+          <div class="stage-header">
+            <h3 class="stage-title">結算所雙邊保證金即時清算示意</h3>
+            <span class="num" id="mtm-status-text" style="font-size:0.86rem;">模擬盤中結算準備中…</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="mtm-canvas" aria-label="期貨每日洗價資金流動畫"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 2: Margin Water Tank & Liquidation Simulator -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">02 / 核心風險課：為何 10% 波動就可能斷頭？</span>
+            <h2>槓桿倍數、保證金水位計與斷頭（Margin Call）模擬器</h2>
+            <p class="section-desc">選擇台指或美股微型合約，拖曳指數價位或直接播放「急殺閃崩」市場劇本，親眼看權益數跌破維持保證金線，並對比「同樣本金買現貨」的損益差距。</p>
+          </div>
+          <div class="seg-group" id="fut-contract-btns">
+            <button type="button" class="seg-btn active" data-c="tmf">微台指 TMF (NT$10/點)</button>
+            <button type="button" class="seg-btn" data-c="mtx">小台指 MTX (NT$50/點)</button>
+            <button type="button" class="seg-btn" data-c="tx">大台指 TX (NT$200/點)</button>
+            <button type="button" class="seg-btn" data-c="mes">美股微型標普 MES (US$5/點)</button>
+          </div>
+        </div>
+
+        <div class="split-layout">
+          <div class="panel">
+            <div class="control-group">
+              <div class="control-label"><span>交易方向</span></div>
+              <div class="seg-group" id="fut-side-btns">
+                <button type="button" class="seg-btn active" data-side="long">做多（看漲 Buy）</button>
+                <button type="button" class="seg-btn" data-side="short">做空（看跌 Sell）</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>交易口數</span><span class="control-val" id="f-qty-val">1 口</span></div>
+              <input type="range" id="f-qty" min="1" max="5" step="1" value="1">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>目前指數點位（進場點 <span id="f-entry-label">22,000</span>）</span><span class="control-val" id="f-price-val">22,000</span></div>
+              <input type="range" id="f-price" min="19500" max="24500" step="10" value="22000">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>動態市場劇本播放：</span></div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-sm btn-up" id="script-rally">緩步趨勢上漲</button>
+                <button type="button" class="btn btn-sm btn-down" id="script-crash">急殺閃崩（追繳斷頭）</button>
+                <button type="button" class="btn btn-sm" id="script-whipsaw">V 轉劇烈洗盤</button>
+                <button type="button" class="btn btn-sm" id="script-reset">回進場價</button>
+              </div>
+            </div>
+
+            <div class="callout" id="f-alert-box">
+              <strong>帳戶狀態：</strong><span id="f-alert-text">安全水位，遠高於維持保證金。</span>
+            </div>
+          </div>
+
+          <div class="stage-panel">
+            <div class="tank-grid">
+              <div class="tank-panel">
+                <span class="stage-title" style="margin-bottom: 8px;">保證金權益水位計</span>
+                <div class="canvas-wrap" style="border:none; background:transparent;">
+                  <canvas id="tank-canvas" aria-label="保證金維持率與斷頭水位計"></canvas>
+                </div>
+                <div class="num muted-text" id="tank-ratio-lbl" style="font-size:0.82rem; margin-top:6px;">維持率：100.0%</div>
+              </div>
+
+              <div style="min-width:0;">
+                <h3 class="stage-title" style="margin-bottom: 10px;">合約規格、槓桿與同本金現貨損益對比</h3>
+                <div class="metric-grid fut-metrics-2x2" style="margin-top:0;">
+                  <div class="metric-box">
+                    <div class="metric-label">合約名目總價值</div>
+                    <div class="metric-value" id="fm-notional">—</div>
+                    <div class="metric-sub" id="fm-lev">真實槓桿：— 倍</div>
+                  </div>
+                  <div class="metric-box">
+                    <div class="metric-label">存入原始保證金</div>
+                    <div class="metric-value" id="fm-init">—</div>
+                    <div class="metric-sub" id="fm-maint">維持保證金：—</div>
+                  </div>
+                  <div class="metric-box">
+                    <div class="metric-label">期貨未實現損益</div>
+                    <div class="metric-value" id="fm-pnl">0</div>
+                    <div class="metric-sub" id="fm-roi">保證金報酬率：0.0%</div>
+                  </div>
+                  <div class="metric-box">
+                    <div class="metric-label">同本金買 1x 現貨損益</div>
+                    <div class="metric-value" id="fm-spot-pnl">0</div>
+                    <div class="metric-sub" id="fm-spot-roi">現貨報酬率：0.0%</div>
+                  </div>
+                </div>
+
+                <div class="metric-grid" style="grid-template-columns: 1fr 1fr; margin-top: 12px;">
+                  <div class="metric-box">
+                    <div class="metric-label">跌破／漲破追繳價（77% 水位）</div>
+                    <div class="metric-value gold-text" id="fm-call-price">—</div>
+                  </div>
+                  <div class="metric-box">
+                    <div class="metric-label">強制斷頭價（25% 砍倉線）</div>
+                    <div class="metric-value down-text" id="fm-liq-price">—</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 3: Basis Convergence (Contango / Backwardation) -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">03 / 進階結構：基差與結算日</span>
+            <h2>正價差／逆價差與到期收斂動畫</h2>
+            <p class="section-desc">期貨價格與現貨指數之間的落差稱為「基差（期貨 − 現貨）」。無論期初溢價或折價多少，當時間走到每月結算日（T=0），兩者價格必定收斂歸零。</p>
+          </div>
+          <div class="btn-row">
+            <div class="seg-group" id="basis-mode-btns">
+              <button type="button" class="seg-btn active" data-bmode="contango">正價差 (期貨 &gt; 現貨)</button>
+              <button type="button" class="seg-btn" data-bmode="backwardation">逆價差 (期貨 &lt; 現貨)</button>
+            </div>
+            <button type="button" class="btn btn-primary" id="basis-play-btn">播放 T-30 到期收斂</button>
+          </div>
+        </div>
+
+        <div class="stage-panel">
+          <div class="stage-header">
+            <h3 class="stage-title">距結算日 30 天 → T=0 結算收斂軌跡</h3>
+            <div class="legend-inline">
+              <span class="legend-item"><span class="legend-dot" style="background: var(--accent)"></span>現貨指數（大盤）</span>
+              <span class="legend-item"><span class="legend-dot" style="background: var(--gold)"></span>期貨合約價格</span>
+              <span class="num" id="basis-gap-readout" style="font-weight:700;">當前基差：+0 點</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="basis-canvas" aria-label="正逆價差與結算收斂動畫"></canvas>
+          </div>
+          <div class="callout">
+            <strong>實戰含義：</strong>當市場處於大幅<strong>正價差（Contango）</strong>時，長線買多期貨若每月轉倉（平舊倉買貴一點的新月合約），會累積隱性「轉倉成本」；反之台股除權息旺季常見大幅<strong>逆價差</strong>，反映的是未來配息蒸發的點數貼水，而非真正的便宜折價。
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-pager-mount"></div>
+  <div id="site-footer-mount"></div>
+
+  <script src="../../shared/topics.js"></script>
+  <script src="../../shared/prefs.js"></script>
+  <script src="../../shared/nav.js"></script>
+  <script src="../../shared/finance-math.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      window.InvestNav.init({ activeId: 'futures', basePath: '../..' });
+
+      var prefs = window.InvestPrefs;
+      var math = window.FinanceMath;
+
+      /* =====================================================================
+         MODULE 1: Mark-to-Market Daily Settlement Flow
+         ===================================================================== */
+      var mtmCanvas = document.getElementById('mtm-canvas');
+      var mtmStatus = document.getElementById('mtm-status-text');
+      var mtmAutoBtn = document.getElementById('mtm-auto-btn');
+      var mtmAuto = !prefs.prefersReducedMotion();
+
+      var mtmState = {
+        longEquity: 16500,
+        shortEquity: 16500,
+        day: 1,
+        flowDir: 0, // +1 (short->long), -1 (long->short)
+        particles: [],
+        lastMove: 0
+      };
+
+      function triggerMtm(pts) {
+        var cash = pts * 10; // e.g., 微台指 NT$10/pt
+        mtmState.longEquity += cash;
+        mtmState.shortEquity -= cash;
+        mtmState.day++;
+        mtmState.lastMove = pts;
+        mtmState.flowDir = pts >= 0 ? 1 : -1;
+
+        for (var i = 0; i < 8; i++) {
+          mtmState.particles.push({ t: -i * 0.08, dir: mtmState.flowDir, amount: Math.abs(cash) });
+        }
+
+        var dirTxt = pts >= 0 ? ('上漲 +' + pts + ' 點 → 空方帳戶撥款 NT$' + Math.abs(cash) + ' 給多方') : ('下跌 ' + pts + ' 點 → 多方帳戶撥款 NT$' + Math.abs(cash) + ' 給空方');
+        mtmStatus.textContent = '第 ' + mtmState.day + ' 日結算：' + dirTxt;
+      }
+
+      function drawMtm() {
+        var info = prefs.setupHiDPICanvas(mtmCanvas, 230);
+        if (!info) return;
+        var ctx = info.ctx;
+        var w = info.width;
+        var h = info.height;
+        var pal = prefs.getPalette();
+        ctx.clearRect(0, 0, w, h);
+
+        var leftX = w * 0.17;
+        var midX = w * 0.50;
+        var rightX = w * 0.83;
+        var cy = h * 0.50;
+        var boxW = Math.min(185, w * 0.25);
+        var boxH = 102;
+
+        // Connector tracks
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(leftX + boxW / 2, cy);
+        ctx.lineTo(rightX - boxW / 2, cy);
+        ctx.stroke();
+
+        // Update & draw flowing cash particles
+        for (var i = mtmState.particles.length - 1; i >= 0; i--) {
+          var p = mtmState.particles[i];
+          p.t += 0.024;
+          if (p.t > 1) {
+            mtmState.particles.splice(i, 1);
+            continue;
+          }
+          if (p.t >= 0) {
+            var px = p.dir > 0
+              ? (rightX - boxW / 2) + (leftX + boxW / 2 - (rightX - boxW / 2)) * p.t
+              : (leftX + boxW / 2) + ((rightX - boxW / 2) - (leftX + boxW / 2)) * p.t;
+            ctx.beginPath();
+            ctx.arc(px, cy, 6, 0, Math.PI * 2);
+            ctx.fillStyle = p.dir > 0 ? pal.up : pal.down;
+            ctx.fill();
+          }
+        }
+
+        function drawAccountBox(cx, title, sub, equity, accentColor) {
+          ctx.fillStyle = pal.surface;
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(cx - boxW / 2, cy - boxH / 2, boxW, boxH, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = pal.ink;
+          ctx.font = '700 13px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(title, cx, cy - 22);
+
+          ctx.fillStyle = pal.muted;
+          ctx.font = '11px "Noto Sans TC", sans-serif';
+          ctx.fillText(sub, cx, cy - 4);
+
+          ctx.fillStyle = equity >= 16500 ? pal.up : pal.down;
+          ctx.font = '700 15px "JetBrains Mono", monospace';
+          ctx.fillText(prefs.fmtMoney(equity), cx, cy + 24);
+        }
+
+        drawAccountBox(leftX, '多方帳戶 (Long)', '投機買方／避險者', mtmState.longEquity, pal.up);
+
+        // Clearinghouse center hub
+        ctx.fillStyle = pal.accent;
+        ctx.beginPath();
+        ctx.roundRect(midX - 72, cy - 42, 144, 84, 12);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 13px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('期貨結算所', midX, cy - 8);
+        ctx.font = '11px "Noto Sans TC", sans-serif';
+        ctx.fillText('每日零違約清算中心', midX, cy + 14);
+
+        drawAccountBox(rightX, '空方帳戶 (Short)', '避險賣方／對作方', mtmState.shortEquity, pal.down);
+      }
+
+      mtmAutoBtn.textContent = mtmAuto ? '暫停自動洗價' : '自動播放每日洗價';
+      mtmAutoBtn.addEventListener('click', function () {
+        mtmAuto = !mtmAuto;
+        mtmAutoBtn.textContent = mtmAuto ? '暫停自動洗價' : '自動播放每日洗價';
+      });
+      document.getElementById('mtm-up-btn').addEventListener('click', function () { triggerMtm(120); });
+      document.getElementById('mtm-down-btn').addEventListener('click', function () { triggerMtm(-120); });
+
+      setInterval(function () {
+        if (!mtmAuto) return;
+        var moves = [-140, -80, 90, 150, -60, 110];
+        var m = moves[mtmState.day % moves.length];
+        triggerMtm(m);
+      }, 2200);
+
+      function animMtmLoop() {
+        drawMtm();
+        if (!prefs.prefersReducedMotion()) window.requestAnimationFrame(animMtmLoop);
+      }
+      animMtmLoop();
+
+      /* =====================================================================
+         MODULE 2: Leverage, Margin Tank & Forced Liquidation Simulator
+         ===================================================================== */
+      var CONTRACTS = {
+        tmf: { name: '微台指 TMF', currency: 'TWD', entry: 22000, min: 19500, max: 24500, step: 10, mult: 10, init: 16500, maint: 12650 },
+        mtx: { name: '小台指 MTX', currency: 'TWD', entry: 22000, min: 19500, max: 24500, step: 10, mult: 50, init: 82500, maint: 63250 },
+        tx:  { name: '大台指 TX',  currency: 'TWD', entry: 22000, min: 19500, max: 24500, step: 10, mult: 200, init: 330000, maint: 253000 },
+        mes: { name: '微型標普 MES', currency: 'USD', entry: 5800, min: 5100, max: 6500, step: 5, mult: 5, init: 1500, maint: 1350 }
+      };
+
+      var curKey = 'tmf';
+      var curSide = 'long';
+      var fQty = document.getElementById('f-qty');
+      var fPrice = document.getElementById('f-price');
+      var tankCanvas = document.getElementById('tank-canvas');
+      var scriptAnim = null;
+
+      function switchContract(key) {
+        if (scriptAnim) { window.cancelAnimationFrame(scriptAnim); scriptAnim = null; }
+        curKey = key;
+        var c = CONTRACTS[key];
+        fPrice.min = c.min;
+        fPrice.max = c.max;
+        fPrice.step = c.step;
+        fPrice.value = c.entry;
+        document.getElementById('f-entry-label').textContent = prefs.fmtNum(c.entry);
+        updateMarginView();
+      }
+
+      function updateMarginView() {
+        var c = CONTRACTS[curKey];
+        var qty = Number(fQty.value);
+        var price = Number(fPrice.value);
+
+        document.getElementById('f-qty-val').textContent = qty + ' 口';
+        document.getElementById('f-price-val').textContent = prefs.fmtNum(price);
+
+        var sim = math.simulateFutures({
+          side: curSide,
+          entryPrice: c.entry,
+          currentPrice: price,
+          contracts: qty,
+          multiplier: c.mult,
+          initialMargin: c.init,
+          maintenanceMargin: c.maint
+        });
+
+        document.getElementById('fm-notional').textContent = prefs.fmtMoney(sim.notional, c.currency);
+        document.getElementById('fm-lev').textContent = '真實槓桿：' + sim.effectiveLeverage.toFixed(1) + ' 倍';
+        document.getElementById('fm-init').textContent = prefs.fmtMoney(sim.totalInitialMargin, c.currency);
+        document.getElementById('fm-maint').textContent = '維持線：' + prefs.fmtMoney(sim.totalMaintenanceMargin, c.currency);
+
+        var pnlEl = document.getElementById('fm-pnl');
+        pnlEl.textContent = prefs.fmtSignedMoney(sim.pnl, c.currency);
+        pnlEl.className = 'metric-value ' + (sim.pnl >= 0 ? 'up-text' : 'down-text');
+        document.getElementById('fm-roi').textContent = '保證金報酬率：' + prefs.fmtPct(sim.returnOnMarginPct, 1);
+
+        var spEl = document.getElementById('fm-spot-pnl');
+        spEl.textContent = prefs.fmtSignedMoney(sim.spotPnl, c.currency);
+        spEl.className = 'metric-value ' + (sim.spotPnl >= 0 ? 'up-text' : 'down-text');
+        document.getElementById('fm-spot-roi').textContent = '現貨報酬率：' + prefs.fmtPct(sim.spotReturnPct, 2);
+
+        document.getElementById('fm-call-price').textContent = prefs.fmtNum(Math.round(sim.marginCallPrice));
+        document.getElementById('fm-liq-price').textContent = prefs.fmtNum(Math.round(sim.liquidationPrice));
+
+        var alertBox = document.getElementById('f-alert-box');
+        var alertTxt = document.getElementById('f-alert-text');
+        alertBox.className = 'callout' + (sim.status === 'liquidated' ? ' danger' : (sim.status === 'margin_call' || sim.status === 'warning' ? ' warn' : ''));
+        alertTxt.textContent = sim.statusLabel + '（目前權益數：' + prefs.fmtMoney(Math.max(0, sim.equity), c.currency) + '）';
+
+        document.getElementById('tank-ratio-lbl').textContent = '維持率：' + Math.max(0, sim.maintenanceRatio).toFixed(1) + '%';
+        drawTank(sim, c.currency);
+      }
+
+      function drawTank(sim, currency) {
+        var info = prefs.setupHiDPICanvas(tankCanvas, 260);
+        if (!info) return;
+        var ctx = info.ctx;
+        var w = info.width;
+        var h = info.height;
+        var pal = prefs.getPalette();
+        ctx.clearRect(0, 0, w, h);
+
+        var tankW = 86;
+        var tankH = h - 36;
+        var tx = (w - tankW) / 2 - 14;
+        var ty = 18;
+        var maxScale = sim.totalInitialMargin * 1.5;
+
+        function yForEq(eq) {
+          var clamped = Math.max(0, Math.min(maxScale, eq));
+          return ty + tankH - (clamped / maxScale) * tankH;
+        }
+
+        // Tank container
+        ctx.fillStyle = pal.surfaceSubtle;
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 2;
+        ctx.fillRect(tx, ty, tankW, tankH);
+        ctx.strokeRect(tx, ty, tankW, tankH);
+
+        // Liquid fill
+        var eqTopY = yForEq(sim.equity);
+        var fillColor = pal.accent;
+        if (sim.status === 'liquidated') fillColor = pal.danger;
+        else if (sim.status === 'margin_call' || sim.status === 'warning') fillColor = pal.warn;
+        else if (sim.pnl > 0) fillColor = pal.up;
+
+        ctx.fillStyle = fillColor;
+        ctx.fillRect(tx + 2, eqTopY, tankW - 4, ty + tankH - eqTopY);
+
+        // Threshold lines: 100% Initial, ~77% Maint, 25% Liq
+        function drawThreshold(val, label, col) {
+          var yy = yForEq(val);
+          ctx.save();
+          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(tx - 6, yy);
+          ctx.lineTo(tx + tankW + 6, yy);
+          ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = col;
+          ctx.font = '700 10px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(label, tx + tankW + 10, yy + 3);
+        }
+
+        drawThreshold(sim.totalInitialMargin, '100% 原始', pal.ink2);
+        drawThreshold(sim.totalMaintenanceMargin, '維持線', pal.warn);
+        drawThreshold(sim.liquidationThreshold, '25% 斷頭', pal.danger);
+
+        // Current equity text inside/above tank
+        ctx.fillStyle = pal.ink;
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(prefs.fmtMoney(Math.max(0, sim.equity), currency), tx + tankW / 2, Math.max(ty + 14, eqTopY - 6));
+      }
+
+      function runPriceScript(keyframes) {
+        if (scriptAnim) window.cancelAnimationFrame(scriptAnim);
+        var idx = 0;
+        var progress = 0;
+        var step = function () {
+          if (idx >= keyframes.length - 1) {
+            scriptAnim = null;
+            return;
+          }
+          var a = keyframes[idx];
+          var b = keyframes[idx + 1];
+          progress += 0.03;
+          if (progress >= 1) {
+            progress = 0;
+            idx++;
+            fPrice.value = Math.round(b);
+          } else {
+            fPrice.value = Math.round(a + (b - a) * progress);
+          }
+          updateMarginView();
+          if (idx < keyframes.length - 1) {
+            scriptAnim = window.requestAnimationFrame(step);
+          } else {
+            scriptAnim = null;
+          }
+        };
+        scriptAnim = window.requestAnimationFrame(step);
+      }
+
+      document.getElementById('fut-contract-btns').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-c]');
+        if (!btn) return;
+        var btns = document.querySelectorAll('#fut-contract-btns .seg-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+        btn.classList.add('active');
+        switchContract(btn.getAttribute('data-c'));
+      });
+
+      document.getElementById('fut-side-btns').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-side]');
+        if (!btn) return;
+        var btns = document.querySelectorAll('#fut-side-btns .seg-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+        btn.classList.add('active');
+        curSide = btn.getAttribute('data-side');
+        updateMarginView();
+      });
+
+      fQty.addEventListener('input', updateMarginView);
+      fPrice.addEventListener('input', function () {
+        if (scriptAnim) { window.cancelAnimationFrame(scriptAnim); scriptAnim = null; }
+        updateMarginView();
+      });
+
+      document.getElementById('script-rally').addEventListener('click', function () {
+        var c = CONTRACTS[curKey];
+        var span = c.entry * 0.055;
+        runPriceScript([c.entry, c.entry + span * 0.4, c.entry + span * 0.25, c.entry + span]);
+      });
+      document.getElementById('script-crash').addEventListener('click', function () {
+        var c = CONTRACTS[curKey];
+        var dir = curSide === 'long' ? -1 : 1;
+        var drop = c.entry * 0.085 * dir;
+        runPriceScript([c.entry, c.entry + drop * 0.4, c.entry + drop]);
+      });
+      document.getElementById('script-whipsaw').addEventListener('click', function () {
+        var c = CONTRACTS[curKey];
+        var sw = c.entry * 0.065;
+        runPriceScript([c.entry, c.entry - sw, c.entry + sw * 0.5, c.entry]);
+      });
+      document.getElementById('script-reset').addEventListener('click', function () {
+        switchContract(curKey);
+      });
+
+      switchContract('tmf');
+
+      /* =====================================================================
+         MODULE 3: Basis Convergence Animation
+         ===================================================================== */
+      var basisCanvas = document.getElementById('basis-canvas');
+      var basisMode = 'contango';
+      var basisDay = 30;
+      var basisAnim = null;
+
+      function drawBasis() {
+        var info = prefs.setupHiDPICanvas(basisCanvas, 270);
+        if (!info) return;
+        var ctx = info.ctx;
+        var w = info.width;
+        var h = info.height;
+        var pal = prefs.getPalette();
+        ctx.clearRect(0, 0, w, h);
+
+        var pad = { left: 60, right: 32, top: 24, bottom: 38 };
+        var plotW = w - pad.left - pad.right;
+        var plotH = h - pad.top - pad.bottom;
+
+        var totalDays = 30;
+        var initialGap = basisMode === 'contango' ? 240 : -240;
+        var spotPts = [];
+        var futPts = [];
+        for (var d = 0; d <= totalDays; d++) {
+          var spot = 22000 + Math.sin(d * 0.28) * 140 + d * 8;
+          var gap = initialGap * (1 - d / totalDays);
+          spotPts.push({ d: d, p: spot });
+          futPts.push({ d: d, p: spot + gap, gap: gap });
+        }
+
+        var minP = 21500, maxP = 22650;
+        function xOf(d) { return pad.left + (d / totalDays) * plotW; }
+        function yOf(p) { return pad.top + ((maxP - p) / (maxP - minP)) * plotH; }
+
+        // Grid
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        [21600, 21900, 22200, 22500].forEach(function (pv) {
+          var gy = yOf(pv);
+          ctx.strokeStyle = pal.grid;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(w - pad.right, gy); ctx.stroke();
+          ctx.fillStyle = pal.muted;
+          ctx.fillText(prefs.fmtNum(pv), pad.left - 8, gy + 4);
+        });
+
+        ctx.textAlign = 'center';
+        [0, 10, 20, 30].forEach(function (d) {
+          var lbl = d === 30 ? 'T=0 結算日' : 'T-' + (30 - d);
+          ctx.fillStyle = pal.muted;
+          ctx.fillText(lbl, xOf(d), h - 12);
+        });
+
+        var limit = Math.min(totalDays, Math.max(1, Math.round(basisDay)));
+
+        // Shaded basis gap between spot and futures
+        ctx.beginPath();
+        for (var i = 0; i <= limit; i++) {
+          var sx = xOf(spotPts[i].d), sy = yOf(spotPts[i].p);
+          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        for (var j = limit; j >= 0; j--) {
+          ctx.lineTo(xOf(futPts[j].d), yOf(futPts[j].p));
+        }
+        ctx.closePath();
+        ctx.fillStyle = pal.goldSoft;
+        ctx.fill();
+
+        // Spot line
+        ctx.beginPath();
+        ctx.strokeStyle = pal.accent;
+        ctx.lineWidth = 2.8;
+        for (var a = 0; a <= limit; a++) {
+          if (a === 0) ctx.moveTo(xOf(spotPts[a].d), yOf(spotPts[a].p));
+          else ctx.lineTo(xOf(spotPts[a].d), yOf(spotPts[a].p));
+        }
+        ctx.stroke();
+
+        // Futures line
+        ctx.beginPath();
+        ctx.strokeStyle = pal.gold;
+        ctx.lineWidth = 2.8;
+        for (var b = 0; b <= limit; b++) {
+          if (b === 0) ctx.moveTo(xOf(futPts[b].d), yOf(futPts[b].p));
+          else ctx.lineTo(xOf(futPts[b].d), yOf(futPts[b].p));
+        }
+        ctx.stroke();
+
+        var curGap = Math.round(futPts[limit].gap);
+        document.getElementById('basis-gap-readout').textContent =
+          'T-' + (30 - limit) + ' 當前基差：' + (curGap > 0 ? '+' : '') + curGap + ' 點';
+      }
+
+      document.getElementById('basis-mode-btns').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-bmode]');
+        if (!btn) return;
+        var btns = document.querySelectorAll('#basis-mode-btns .seg-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+        btn.classList.add('active');
+        basisMode = btn.getAttribute('data-bmode');
+        basisDay = 30;
+        drawBasis();
+      });
+
+      document.getElementById('basis-play-btn').addEventListener('click', function () {
+        if (basisAnim) window.cancelAnimationFrame(basisAnim);
+        basisDay = 1;
+        var step = function () {
+          basisDay += 0.35;
+          drawBasis();
+          if (basisDay < 30) {
+            basisAnim = window.requestAnimationFrame(step);
+          } else {
+            basisDay = 30;
+            drawBasis();
+            basisAnim = null;
+          }
+        };
+        basisAnim = window.requestAnimationFrame(step);
+      });
+
+      drawBasis();
+
+      function redrawAll() {
+        drawMtm();
+        updateMarginView();
+        drawBasis();
+      }
+      prefs.onChange(redrawAll);
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(redrawAll);
+        ro.observe(mtmCanvas.parentElement);
+        ro.observe(tankCanvas.parentElement);
+        ro.observe(basisCanvas.parentElement);
+      }
+    })();
+  </script>
+</body>
+</html>

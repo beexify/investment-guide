@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>選擇權（Options）互動圖解｜投資工具互動研究室</title>
+  <meta name="description" content="以 Black-Scholes 即時定價引擎展示選擇權買賣權與組合策略的非對稱損益曲線、60 天時間價值融冰動畫，以及四大希臘字母 Greeks 儀表板。">
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <style>
+    .greek-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .greek-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .greek-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .greek-sym {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .greek-bar-bg {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .greek-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 150ms ease, background-color 150ms ease;
+    }
+    .greek-desc {
+      font-size: 0.84rem;
+      color: var(--ink-2);
+      margin: 0;
+    }
+    @media (max-width: 960px) {
+      .greek-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .greek-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="site-nav-mount"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">04 / OPTIONS &amp; CONVEXITY</span>
+        <h1>選擇權（Options）：非線性損益、時間流逝與 Greeks</h1>
+        <p class="hero-lead">
+          選擇權把市場切分成「買方（支付權利金，虧損鎖定、獲利可無限或極高）」與「賣方（先收權利金，承受時間流逝優勢但須繳保證金扛波動風險）」，是少數能精準塑形非對稱損益的金融工具。
+        </p>
+        <div class="tag-row">
+          <span class="meta-tag"><strong>台灣標的：</strong>台指選擇權 TXO（每點 NT$50）</span>
+          <span class="meta-tag"><strong>美國標的：</strong>SPY / AAPL Options（每口 100 股）</span>
+          <span class="meta-tag"><strong>核心模型：</strong>Black-Scholes-Merton 即時理論定價</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 1 & 2: Strategy Payoff & Black-Scholes Time Decay -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">01 / 動態損益圖與時間價值融冰</span>
+            <h2>策略損益曲線 × Black-Scholes 時間價值動畫</h2>
+            <p class="section-desc">虛線為「到期日最終損益折線」，實線為「當下 T+0 理論損益曲線」。按下「播放時間流逝（60天 → 0天）」，親眼看見時間價值（Time Value）如何隨著逼近到期日而加速蒸發、使實線逐步塌陷貼合虛線！</p>
+          </div>
+          <div class="seg-group" id="opt-market-btns">
+            <button type="button" class="seg-btn active" data-m="us">美股選擇權 (100 股/口, K=100)</button>
+            <button type="button" class="seg-btn" data-m="txo">台指選擇權 TXO (NT$50/點, K=22,000)</button>
+          </div>
+        </div>
+
+        <div class="seg-group" id="opt-strategy-btns" style="margin-bottom: 18px;">
+          <button type="button" class="seg-btn active" data-st="buy_call">買進買權 Buy Call</button>
+          <button type="button" class="seg-btn" data-st="buy_put">買進賣權 Buy Put</button>
+          <button type="button" class="seg-btn" data-st="sell_call">賣出買權 Sell Call</button>
+          <button type="button" class="seg-btn" data-st="sell_put">賣出賣權 Sell Put</button>
+          <button type="button" class="seg-btn" data-st="covered_call">掩護性買權 Covered Call</button>
+          <button type="button" class="seg-btn" data-st="bull_call_spread">多頭價差 Bull Call Spread</button>
+          <button type="button" class="seg-btn" data-st="long_straddle">買進跨式 Long Straddle</button>
+        </div>
+
+        <div class="split-layout">
+          <div class="panel">
+            <div class="control-group">
+              <div class="control-label"><span>標的現價 (Spot Price S)</span><span class="control-val" id="o-s-val">100</span></div>
+              <input type="range" id="o-s" min="70" max="130" step="0.5" value="100">
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>履約價 (Strike K)</span><span class="control-val" id="o-k-val">100</span></div>
+              <input type="range" id="o-k" min="80" max="120" step="1" value="100">
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>距離到期天數 (DTE)</span><span class="control-val" id="o-dte-val">45 天</span></div>
+              <input type="range" id="o-dte" min="0" max="60" step="1" value="45">
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>隱含波動率 (IV)</span><span class="control-val" id="o-iv-val">24%</span></div>
+              <input type="range" id="o-iv" min="10" max="80" step="1" value="24">
+            </div>
+
+            <div class="btn-row" style="margin-top: 14px;">
+              <button type="button" class="btn btn-primary" id="o-decay-btn">播放時間流逝（60天 → 0天）</button>
+              <button type="button" class="btn" id="o-reset-btn">重設參數</button>
+            </div>
+
+            <div class="callout" id="o-strat-box" style="margin-top: 16px;">
+              <strong id="o-strat-name">買進買權 (Buy Call)</strong>
+              <div style="margin-top:4px; font-size:0.84rem;">
+                <div>最大獲利：<span id="o-max-prof">—</span></div>
+                <div>最大虧損：<span id="o-max-loss">—</span></div>
+                <div>損益兩平點：<span class="num" id="o-be">—</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-panel">
+            <div class="stage-header">
+              <h3 class="stage-title">選擇權損益與時間價值動態曲線（移動滑鼠查看任意點位損益）</h3>
+              <div class="legend-inline">
+                <span class="legend-item"><span class="legend-dot" style="background: var(--accent)"></span>T+0 即時理論損益</span>
+                <span class="legend-item"><span class="legend-dot" style="background: var(--gold)"></span>到期日最終損益（虛線）</span>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="payoff-canvas" aria-label="選擇權損益與 Black-Scholes 時間價值衰減曲線"></canvas>
+              <div class="chart-tooltip num" id="payoff-tooltip"></div>
+            </div>
+            <div class="metric-grid">
+              <div class="metric-box">
+                <div class="metric-label">建倉淨成本／收入</div>
+                <div class="metric-value" id="om-entry">—</div>
+                <div class="metric-sub" id="om-entry-dir">—</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">當下 T+0 帳面損益</div>
+                <div class="metric-value" id="om-cur-pnl">—</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">若維持現價至到期損益</div>
+                <div class="metric-value" id="om-exp-pnl">—</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">剩餘時間價值差異</div>
+                <div class="metric-value gold-text" id="om-tv-diff">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 3: Four Greeks Live Dashboard -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">02 / 進階儀表板：拆解價格敏感度</span>
+            <h2>四大希臘字母（Greeks）即時互動儀表</h2>
+            <p class="section-desc">選擇權價格不只是跟著股價動，還同時受到加速率、時間流逝與市場恐慌波動（IV）牽動。調整上方滑桿或播放時間流逝時，以下四項指標會同步跳動。</p>
+          </div>
+        </div>
+
+        <div class="greek-grid">
+          <article class="greek-card">
+            <div class="greek-head">
+              <span class="greek-sym">Delta (Δ)</span>
+              <span class="num" id="g-delta-val" style="font-size:1.15rem; font-weight:700;">+0.54</span>
+            </div>
+            <div class="greek-bar-bg"><div class="greek-bar-fill" id="g-delta-bar" style="width:54%"></div></div>
+            <p class="greek-desc" id="g-delta-desc">標的每上漲 1 單位，部位約等效變化 0.54 單位現貨方向曝險。</p>
+          </article>
+
+          <article class="greek-card">
+            <div class="greek-head">
+              <span class="greek-sym">Gamma (Γ)</span>
+              <span class="num" id="g-gamma-val" style="font-size:1.15rem; font-weight:700;">+0.042</span>
+            </div>
+            <div class="greek-bar-bg"><div class="greek-bar-fill" id="g-gamma-bar" style="width:42%"></div></div>
+            <p class="greek-desc" id="g-gamma-desc">衡量 Delta 加速變化的速率。越接近價平與到期日，Gamma 越劇烈。</p>
+          </article>
+
+          <article class="greek-card">
+            <div class="greek-head">
+              <span class="greek-sym">Theta (Θ / 日)</span>
+              <span class="num" id="g-theta-val" style="font-size:1.15rem; font-weight:700;">-$4.8</span>
+            </div>
+            <div class="greek-bar-bg"><div class="greek-bar-fill" id="g-theta-bar" style="width:35%"></div></div>
+            <p class="greek-desc" id="g-theta-desc">其他條件不變下，每過一天權利金自動流逝或賺取的時間價值。</p>
+          </article>
+
+          <article class="greek-card">
+            <div class="greek-head">
+              <span class="greek-sym">Vega (ν / 1% IV)</span>
+              <span class="num" id="g-vega-val" style="font-size:1.15rem; font-weight:700;">+$13.8</span>
+            </div>
+            <div class="greek-bar-bg"><div class="greek-bar-fill" id="g-vega-bar" style="width:45%"></div></div>
+            <p class="greek-desc" id="g-vega-desc">隱含波動率（市場恐慌預期）每上升 1%，部位價值的變動量。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 4: Buyer vs Seller & Strategy Summary -->
+    <section class="module-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-step">03 / 實戰風控對照</span>
+            <h2>選擇權買方 vs 賣方核心結構對照</h2>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>構面</th>
+                <th>買方（Buy Call / Buy Put）</th>
+                <th>賣方（Sell Call / Sell Put）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>權利與義務</strong></td>
+                <td>支付權利金取得「履約權利」，可選擇不履約</td>
+                <td>先收權利金，對方要求履約時「必須履行義務」</td>
+              </tr>
+              <tr>
+                <td><strong>資金要求</strong></td>
+                <td>僅需投入權利金總額（不須繳交保證金）</td>
+                <td>須存入保證金，盤中大幅逆勢波動會面臨追繳風險</td>
+              </tr>
+              <tr>
+                <td><strong>時間價值 (Theta)</strong></td>
+                <td>時間是敵人：盤整不動每天自動縮水</td>
+                <td>時間是朋友：盤整或小幅波動都能穩定收割時間價值</td>
+              </tr>
+              <tr>
+                <td><strong>隱含波動率 (Vega)</strong></td>
+                <td>偏好買在低波動率、等待大行情爆發</td>
+                <td>偏好賣在高恐慌（高 IV），事件落地後 IV 回落獲利</td>
+              </tr>
+              <tr>
+                <td><strong>風控關鍵提醒</strong></td>
+                <td>切忌重倉買遠價外「樂透單」，到期容易歸零</td>
+                <td>嚴禁裸賣不設停損；可用「價差單 Spread」鎖住最大虧損</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-pager-mount"></div>
+  <div id="site-footer-mount"></div>
+
+  <script src="../../shared/topics.js"></script>
+  <script src="../../shared/prefs.js"></script>
+  <script src="../../shared/nav.js"></script>
+  <script src="../../shared/finance-math.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      window.InvestNav.init({ activeId: 'options', basePath: '../..' });
+
+      var prefs = window.InvestPrefs;
+      var math = window.FinanceMath;
+
+      var marketMode = 'us'; // 'us' | 'txo'
+      var strategyId = 'buy_call';
+      var sSlider = document.getElementById('o-s');
+      var kSlider = document.getElementById('o-k');
+      var dteSlider = document.getElementById('o-dte');
+      var ivSlider = document.getElementById('o-iv');
+      var payoffCanvas = document.getElementById('payoff-canvas');
+      var tooltipEl = document.getElementById('payoff-tooltip');
+      var decayAnim = null;
+      var lastChartGeom = null;
+
+      function getMarketConfig() {
+        if (marketMode === 'txo') {
+          return {
+            currency: 'TWD',
+            multiplier: 50,
+            entryT: 45 / 365,
+            entrySigma: 0.18,
+            baseK: 22000,
+            sMin: 19600, sMax: 24400, sStep: 50,
+            kMin: 20400, kMax: 23600, kStep: 100
+          };
+        }
+        return {
+          currency: 'USD',
+          multiplier: 100,
+          entryT: 45 / 365,
+          entrySigma: 0.24,
+          baseK: 100,
+          sMin: 70, sMax: 130, sStep: 0.5,
+          kMin: 80, kMax: 120, kStep: 1
+        };
+      }
+
+      function applyMarketRanges(resetValues) {
+        var cfg = getMarketConfig();
+        sSlider.min = cfg.sMin; sSlider.max = cfg.sMax; sSlider.step = cfg.sStep;
+        kSlider.min = cfg.kMin; kSlider.max = cfg.kMax; kSlider.step = cfg.kStep;
+        if (resetValues) {
+          sSlider.value = cfg.baseK;
+          kSlider.value = cfg.baseK;
+          dteSlider.value = 45;
+          ivSlider.value = marketMode === 'txo' ? 18 : 24;
+        }
+      }
+
+      function evaluateCurrent(overrideS) {
+        var cfg = getMarketConfig();
+        var S = overrideS !== undefined ? overrideS : Number(sSlider.value);
+        var K = Number(kSlider.value);
+        var dte = Number(dteSlider.value);
+        var sigma = Number(ivSlider.value) / 100;
+        return math.evaluateOptionStrategy({
+          strategyId: strategyId,
+          S: S,
+          K: K,
+          T: dte / 365,
+          r: 0.03,
+          sigma: sigma,
+          multiplier: cfg.multiplier,
+          entryS: K,
+          entryT: cfg.entryT,
+          entrySigma: cfg.entrySigma
+        });
+      }
+
+      function updateView() {
+        var cfg = getMarketConfig();
+        var S = Number(sSlider.value);
+        var K = Number(kSlider.value);
+        var dte = Number(dteSlider.value);
+        var iv = Number(ivSlider.value);
+
+        document.getElementById('o-s-val').textContent = marketMode === 'txo' ? prefs.fmtNum(S) : S.toFixed(1);
+        document.getElementById('o-k-val').textContent = marketMode === 'txo' ? prefs.fmtNum(K) : K.toFixed(0);
+        document.getElementById('o-dte-val').textContent = dte + ' 天';
+        document.getElementById('o-iv-val').textContent = iv + '%';
+
+        var res = evaluateCurrent();
+
+        document.getElementById('o-strat-name').textContent = res.name;
+        document.getElementById('o-max-prof').textContent = res.maxProfitLabel;
+        document.getElementById('o-max-loss').textContent = res.maxLossLabel;
+        document.getElementById('o-be').textContent = res.breakevens.length
+          ? res.breakevens.map(function (b) { return marketMode === 'txo' ? prefs.fmtNum(Math.round(b)) : b.toFixed(1); }).join(' / ')
+          : '依部位結構浮動';
+
+        document.getElementById('om-entry').textContent = prefs.fmtMoney(Math.abs(res.entryCost), cfg.currency);
+        document.getElementById('om-entry-dir').textContent = res.entryCost >= 0 ? '期初淨支出權利金' : '期初淨收取權利金';
+
+        var curEl = document.getElementById('om-cur-pnl');
+        curEl.textContent = prefs.fmtSignedMoney(res.currentPnl, cfg.currency);
+        curEl.className = 'metric-value ' + (res.currentPnl >= 0 ? 'up-text' : 'down-text');
+
+        var expEl = document.getElementById('om-exp-pnl');
+        expEl.textContent = prefs.fmtSignedMoney(res.expiryPnl, cfg.currency);
+        expEl.className = 'metric-value ' + (res.expiryPnl >= 0 ? 'up-text' : 'down-text');
+
+        document.getElementById('om-tv-diff').textContent = prefs.fmtSignedMoney(res.currentPnl - res.expiryPnl, cfg.currency);
+
+        // Update Greeks Dashboard
+        var g = res.greeks;
+        document.getElementById('g-delta-val').textContent = (g.delta >= 0 ? '+' : '') + g.delta.toFixed(2);
+        var dBar = document.getElementById('g-delta-bar');
+        dBar.style.width = Math.min(100, Math.abs(g.delta) * 100) + '%';
+        dBar.style.background = g.delta >= 0 ? 'var(--up)' : 'var(--down)';
+        document.getElementById('g-delta-desc').textContent =
+          '標的價格每漲 1 點/元，選擇權理論價格約變動 ' + (g.delta >= 0 ? '+' : '') + g.delta.toFixed(2) + '（相當於 ' + Math.round(g.delta * 100) + '% 口現貨方向性）。';
+
+        document.getElementById('g-gamma-val').textContent = (g.gamma >= 0 ? '+' : '') + g.gamma.toFixed(4);
+        var gammaScale = marketMode === 'txo' ? 40000 : 800;
+        document.getElementById('g-gamma-bar').style.width = Math.min(100, Math.abs(g.gamma) * gammaScale) + '%';
+
+        document.getElementById('g-theta-val').textContent = prefs.fmtSignedMoney(g.thetaPerDay, cfg.currency);
+        var tBar = document.getElementById('g-theta-bar');
+        var thetaNorm = Math.min(100, (Math.abs(g.thetaPerDay) / (Math.abs(res.entryCost) * 0.08 + 1)) * 100);
+        tBar.style.width = thetaNorm + '%';
+        tBar.style.background = g.thetaPerDay >= 0 ? 'var(--up)' : 'var(--down)';
+        document.getElementById('g-theta-desc').textContent =
+          g.thetaPerDay >= 0
+            ? '時間是你的朋友：盤整不動每過一天約可賺進 ' + prefs.fmtMoney(g.thetaPerDay, cfg.currency) + '。'
+            : '時間耗損進行中：盤整不動每過一天部位價值約縮水 ' + prefs.fmtMoney(Math.abs(g.thetaPerDay), cfg.currency) + '。';
+
+        document.getElementById('g-vega-val').textContent = prefs.fmtSignedMoney(g.vegaPerPct, cfg.currency);
+        var vBar = document.getElementById('g-vega-bar');
+        var vegaNorm = Math.min(100, (Math.abs(g.vegaPerPct) / (Math.abs(res.entryCost) * 0.15 + 1)) * 100);
+        vBar.style.width = vegaNorm + '%';
+        vBar.style.background = g.vegaPerPct >= 0 ? 'var(--accent)' : 'var(--gold)';
+
+        drawPayoffChart(cfg, S, K);
+      }
+
+      function drawPayoffChart(cfg, S, K) {
+        var info = prefs.setupHiDPICanvas(payoffCanvas, 330);
+        if (!info) return;
+        var ctx = info.ctx;
+        var w = info.width;
+        var h = info.height;
+        var pal = prefs.getPalette();
+        ctx.clearRect(0, 0, w, h);
+
+        var minS = cfg.sMin;
+        var maxS = cfg.sMax;
+        var samples = 90;
+        var pts = [];
+        var minY = Infinity, maxY = -Infinity;
+
+        for (var i = 0; i <= samples; i++) {
+          var testS = minS + (maxS - minS) * (i / samples);
+          var ev = evaluateCurrent(testS);
+          pts.push({ S: testS, cur: ev.currentPnl, exp: ev.expiryPnl });
+          minY = Math.min(minY, ev.currentPnl, ev.expiryPnl);
+          maxY = Math.max(maxY, ev.currentPnl, ev.expiryPnl);
+        }
+
+        // Keep 0 balanced nicely
+        var span = Math.max(100, maxY - minY);
+        minY = Math.min(minY - span * 0.1, -span * 0.18);
+        maxY = Math.max(maxY + span * 0.1, span * 0.18);
+
+        var pad = { left: 74, right: 26, top: 24, bottom: 38 };
+        var plotW = w - pad.left - pad.right;
+        var plotH = h - pad.top - pad.bottom;
+
+        function xOf(valS) { return pad.left + ((valS - minS) / (maxS - minS)) * plotW; }
+        function yOf(pnl) { return pad.top + ((maxY - pnl) / (maxY - minY)) * plotH; }
+
+        var zeroY = yOf(0);
+        lastChartGeom = { pad: pad, plotW: plotW, minS: minS, maxS: maxS, xOf: xOf, yOf: yOf, cfg: cfg };
+
+        // Shaded profit/loss background along T+0 curve
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(xOf(pts[0].S), zeroY);
+        pts.forEach(function (pt) { ctx.lineTo(xOf(pt.S), yOf(Math.max(0, pt.cur))); });
+        ctx.lineTo(xOf(pts[pts.length - 1].S), zeroY);
+        ctx.closePath();
+        ctx.fillStyle = pal.upSoft;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(xOf(pts[0].S), zeroY);
+        pts.forEach(function (pt) { ctx.lineTo(xOf(pt.S), yOf(Math.min(0, pt.cur))); });
+        ctx.lineTo(xOf(pts[pts.length - 1].S), zeroY);
+        ctx.closePath();
+        ctx.fillStyle = pal.downSoft;
+        ctx.fill();
+        ctx.restore();
+
+        // Horizontal Grid & Zero line
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        for (var g = 0; g <= 4; g++) {
+          var v = minY + (maxY - minY) * (g / 4);
+          var gy = yOf(v);
+          ctx.strokeStyle = pal.grid;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(w - pad.right, gy); ctx.stroke();
+          ctx.fillStyle = pal.muted;
+          ctx.fillText(prefs.fmtMoney(Math.round(v), cfg.currency), pad.left - 8, gy + 4);
+        }
+
+        // Bold Zero PnL line
+        ctx.strokeStyle = pal.axis;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(pad.left, zeroY); ctx.lineTo(w - pad.right, zeroY); ctx.stroke();
+
+        // X Axis Ticks
+        ctx.textAlign = 'center';
+        for (var xk = 0; xk <= 4; xk++) {
+          var sv = minS + (maxS - minS) * (xk / 4);
+          ctx.fillStyle = pal.muted;
+          ctx.fillText(marketMode === 'txo' ? prefs.fmtNum(Math.round(sv)) : sv.toFixed(0), xOf(sv), h - 12);
+        }
+
+        // Dashed Expiration Payoff
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = pal.gold;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        pts.forEach(function (pt, idx) {
+          var px = xOf(pt.S), py = yOf(pt.exp);
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        // Solid T+0 Curve
+        ctx.beginPath();
+        ctx.strokeStyle = pal.accent;
+        ctx.lineWidth = 3.2;
+        pts.forEach(function (pt, idx) {
+          var px = xOf(pt.S), py = yOf(pt.cur);
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        // Strike K vertical reference
+        var kx = xOf(K);
+        ctx.save();
+        ctx.setLineDash([2, 3]);
+        ctx.strokeStyle = pal.muted;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(kx, pad.top); ctx.lineTo(kx, pad.top + plotH); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = pal.muted;
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('K=' + (marketMode === 'txo' ? prefs.fmtNum(K) : K), kx, pad.top + 12);
+
+        // Current Spot S dot
+        var curRes = evaluateCurrent(S);
+        var sx = xOf(S);
+        var syCur = yOf(curRes.currentPnl);
+        ctx.strokeStyle = pal.ink2;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(sx, pad.top); ctx.lineTo(sx, pad.top + plotH); ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(sx, syCur, 6, 0, Math.PI * 2);
+        ctx.fillStyle = curRes.currentPnl >= 0 ? pal.up : pal.down;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = pal.surface;
+        ctx.stroke();
+      }
+
+      // Interactive hover tooltip
+      payoffCanvas.addEventListener('mousemove', function (ev) {
+        if (!lastChartGeom) return;
+        var rect = payoffCanvas.getBoundingClientRect();
+        var mx = ev.clientX - rect.left;
+        var g = lastChartGeom;
+        if (mx < g.pad.left || mx > g.pad.left + g.plotW) {
+          tooltipEl.classList.remove('visible');
+          return;
+        }
+        var frac = (mx - g.pad.left) / g.plotW;
+        var hoverS = g.minS + (g.maxS - g.minS) * frac;
+        var res = evaluateCurrent(hoverS);
+        var sTxt = marketMode === 'txo' ? prefs.fmtNum(Math.round(hoverS)) : hoverS.toFixed(1);
+        tooltipEl.innerHTML =
+          '價格: ' + sTxt + '<br>' +
+          'T+0: ' + prefs.fmtSignedMoney(res.currentPnl, g.cfg.currency) + '<br>' +
+          '到期: ' + prefs.fmtSignedMoney(res.expiryPnl, g.cfg.currency);
+        tooltipEl.style.left = Math.min(rect.width - 140, Math.max(12, mx + 12)) + 'px';
+        tooltipEl.style.top = '14px';
+        tooltipEl.classList.add('visible');
+      });
+
+      payoffCanvas.addEventListener('mouseleave', function () {
+        tooltipEl.classList.remove('visible');
+      });
+
+      document.getElementById('opt-market-btns').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-m]');
+        if (!btn) return;
+        var btns = document.querySelectorAll('#opt-market-btns .seg-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+        btn.classList.add('active');
+        marketMode = btn.getAttribute('data-m');
+        applyMarketRanges(true);
+        updateView();
+      });
+
+      document.getElementById('opt-strategy-btns').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-st]');
+        if (!btn) return;
+        var btns = document.querySelectorAll('#opt-strategy-btns .seg-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+        btn.classList.add('active');
+        strategyId = btn.getAttribute('data-st');
+        updateView();
+      });
+
+      [sSlider, kSlider, dteSlider, ivSlider].forEach(function (sl) {
+        sl.addEventListener('input', function () {
+          if (decayAnim) { window.cancelAnimationFrame(decayAnim); decayAnim = null; }
+          updateView();
+        });
+      });
+
+      document.getElementById('o-decay-btn').addEventListener('click', function () {
+        if (decayAnim) window.cancelAnimationFrame(decayAnim);
+        var dte = 60;
+        dteSlider.value = dte;
+        updateView();
+        var frameCount = 0;
+        var step = function () {
+          frameCount++;
+          if (frameCount % 2 === 0) {
+            dte = Math.max(0, dte - 1);
+            dteSlider.value = dte;
+            updateView();
+          }
+          if (dte > 0) {
+            decayAnim = window.requestAnimationFrame(step);
+          } else {
+            decayAnim = null;
+          }
+        };
+        decayAnim = window.requestAnimationFrame(step);
+      });
+
+      document.getElementById('o-reset-btn').addEventListener('click', function () {
+        if (decayAnim) { window.cancelAnimationFrame(decayAnim); decayAnim = null; }
+        applyMarketRanges(true);
+        updateView();
+      });
+
+      applyMarketRanges(true);
+      updateView();
+
+      prefs.onChange(updateView);
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(updateView);
+        ro.observe(payoffCanvas.parentElement);
+      }
+    })();
+  </script>
+</body>
+</html>
