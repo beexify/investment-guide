@@ -1,11 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-ka-accent="emerald">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>選擇權（Options）互動圖解｜投資工具互動研究室</title>
   <meta name="description" content="以 Black-Scholes 即時定價引擎展示選擇權買賣權與組合策略的非對稱損益曲線、60 天時間價值融冰動畫，以及四大希臘字母 Greeks 儀表板。">
-  <link rel="stylesheet" href="../../shared/theme.css">
+  <script>try{var t=localStorage.getItem('ka-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';var m=localStorage.getItem('invest-guide-market');if(m==='us'||m==='tw')document.documentElement.dataset.market=m;}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://beexify.github.io/framework/v1/framework.css">
+  <link rel="stylesheet" href="../../shared/invest.css">
   <style>
     .greek-grid {
       display: grid;
@@ -59,24 +64,25 @@
     }
   </style>
 </head>
-<body>
-  <div id="site-nav-mount"></div>
+<body data-ka-base="../.." data-ka-page="options">
+  <div id="ka-header-mount"></div>
 
   <main>
-    <section class="page-hero">
-      <div class="container">
-        <span class="eyebrow">04 / OPTIONS &amp; CONVEXITY</span>
+    <section class="ka-hero">
+      <div class="ka-container">
+        <span class="ka-eyebrow">04 / OPTIONS &amp; CONVEXITY</span>
         <h1>選擇權（Options）：非線性損益、時間流逝與 Greeks</h1>
-        <p class="hero-lead">
+        <p class="ka-lead" style="margin-bottom: 1.15rem;">
           選擇權把市場切分成「買方（支付權利金，虧損鎖定、獲利可無限或極高）」與「賣方（先收權利金，承受時間流逝優勢但須繳保證金扛波動風險）」，是少數能精準塑形非對稱損益的金融工具。
         </p>
-        <div class="tag-row">
-          <span class="meta-tag"><strong>台灣標的：</strong>台指選擇權 TXO（每點 NT$50）</span>
-          <span class="meta-tag"><strong>美國標的：</strong>SPY / AAPL Options（每口 100 股）</span>
-          <span class="meta-tag"><strong>核心模型：</strong>Black-Scholes-Merton 即時理論定價</span>
+        <div class="ka-meta-row" style="margin-bottom: 0;">
+          <span class="ka-tag"><strong>台灣標的：</strong>台指選擇權 TXO（每點 NT$50）</span>
+          <span class="ka-tag"><strong>美國標的：</strong>SPY / AAPL Options（每口 100 股）</span>
+          <span class="ka-tag"><strong>核心模型：</strong>Black-Scholes-Merton 即時理論定價</span>
         </div>
       </div>
     </section>
+    <div id="invest-market-bar-mount"></div>
 
     <!-- Module 1 & 2: Strategy Payoff & Black-Scholes Time Decay -->
     <section class="module-section">
@@ -276,17 +282,18 @@
     </section>
   </main>
 
-  <div id="site-pager-mount"></div>
-  <div id="site-footer-mount"></div>
+  <div id="ka-pager-mount"></div>
+  <div id="ka-footer-mount"></div>
 
   <script src="../../shared/topics.js"></script>
+  <script src="../../site.config.js"></script>
+  <script src="https://beexify.github.io/framework/v1/registry.js"></script>
+  <script src="https://beexify.github.io/framework/v1/ka.js"></script>
   <script src="../../shared/prefs.js"></script>
-  <script src="../../shared/nav.js"></script>
   <script src="../../shared/finance-math.js"></script>
   <script>
     (function () {
       'use strict';
-      window.InvestNav.init({ activeId: 'options', basePath: '../..' });
 
       var prefs = window.InvestPrefs;
       var math = window.FinanceMath;

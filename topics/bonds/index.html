@@ -1,11 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-ka-accent="emerald">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>債券（Bonds）互動圖解｜投資工具互動研究室</title>
   <meta name="description" content="透過票息現金流瀑布動畫、利率與債價機械蹺蹺板、2 年 vs 20 年存續期間對決，以及殖利率曲線型態變形，深入理解固定收益投資。">
-  <link rel="stylesheet" href="../../shared/theme.css">
+  <script>try{var t=localStorage.getItem('ka-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';var m=localStorage.getItem('invest-guide-market');if(m==='us'||m==='tw')document.documentElement.dataset.market=m;}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://beexify.github.io/framework/v1/framework.css">
+  <link rel="stylesheet" href="../../shared/invest.css">
   <style>
     .seesaw-box {
       background: var(--surface-elevated);
@@ -46,24 +51,25 @@
     }
   </style>
 </head>
-<body>
-  <div id="site-nav-mount"></div>
+<body data-ka-base="../.." data-ka-page="bonds">
+  <div id="ka-header-mount"></div>
 
   <main>
-    <section class="page-hero">
-      <div class="container">
-        <span class="eyebrow">02 / FIXED INCOME &amp; DURATION</span>
+    <section class="ka-hero">
+      <div class="ka-container">
+        <span class="ka-eyebrow">02 / FIXED INCOME &amp; DURATION</span>
         <h1>債券（Bonds）：票息、利率蹺蹺板與存續期間</h1>
-        <p class="hero-lead">
+        <p class="ka-lead" style="margin-bottom: 1.15rem;">
           債券本質上是「你借錢給政府或企業，對方定期支付利息，到期歸還本金」。雖然持有至到期能鎖定殖利率，但在到期前的二級市場價格會與「市場利率」呈現劇烈的反向蹺蹺板關係。
         </p>
-        <div class="tag-row">
-          <span class="meta-tag"><strong>台灣標的：</strong>元大美債20年 (00679B) / 國泰20年美債 (00687B)</span>
-          <span class="meta-tag"><strong>美國標的：</strong>US 10Y Treasury / iShares 20+ Year (TLT)</span>
-          <span class="meta-tag"><strong>核心公式：</strong>價格與殖利率呈反向凸性關係</span>
+        <div class="ka-meta-row" style="margin-bottom: 0;">
+          <span class="ka-tag"><strong>台灣標的：</strong>元大美債20年 (00679B) / 國泰20年美債 (00687B)</span>
+          <span class="ka-tag"><strong>美國標的：</strong>US 10Y Treasury / iShares 20+ Year (TLT)</span>
+          <span class="ka-tag"><strong>核心公式：</strong>價格與殖利率呈反向凸性關係</span>
         </div>
       </div>
     </section>
+    <div id="invest-market-bar-mount"></div>
 
     <!-- Module 1: Coupon Cashflow Timeline -->
     <section class="module-section">
@@ -267,17 +273,18 @@
     </section>
   </main>
 
-  <div id="site-pager-mount"></div>
-  <div id="site-footer-mount"></div>
+  <div id="ka-pager-mount"></div>
+  <div id="ka-footer-mount"></div>
 
   <script src="../../shared/topics.js"></script>
+  <script src="../../site.config.js"></script>
+  <script src="https://beexify.github.io/framework/v1/registry.js"></script>
+  <script src="https://beexify.github.io/framework/v1/ka.js"></script>
   <script src="../../shared/prefs.js"></script>
-  <script src="../../shared/nav.js"></script>
   <script src="../../shared/finance-math.js"></script>
   <script>
     (function () {
       'use strict';
-      window.InvestNav.init({ activeId: 'bonds', basePath: '../..' });
 
       var prefs = window.InvestPrefs;
       var math = window.FinanceMath;

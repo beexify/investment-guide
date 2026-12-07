@@ -1,11 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-ka-accent="emerald">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>股票（Stocks &amp; ETF）互動圖解｜投資工具互動研究室</title>
   <meta name="description" content="透過即時五檔訂單簿與 K 線生成動畫、30 年複利雪球模擬器、以及 EPS × 本益比戴維斯雙擊天平，一次掌握股票投資的核心邏輯。">
-  <link rel="stylesheet" href="../../shared/theme.css">
+  <script>try{var t=localStorage.getItem('ka-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';var m=localStorage.getItem('invest-guide-market');if(m==='us'||m==='tw')document.documentElement.dataset.market=m;}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://beexify.github.io/framework/v1/framework.css">
+  <link rel="stylesheet" href="../../shared/invest.css">
   <style>
     .ob-grid {
       display: grid;
@@ -73,24 +78,25 @@
     }
   </style>
 </head>
-<body>
-  <div id="site-nav-mount"></div>
+<body data-ka-base="../.." data-ka-page="stocks">
+  <div id="ka-header-mount"></div>
 
   <main>
-    <section class="page-hero">
-      <div class="container">
-        <span class="eyebrow">01 / EQUITIES &amp; COMPOUNDING</span>
+    <section class="ka-hero">
+      <div class="ka-container">
+        <span class="ka-eyebrow">01 / EQUITIES &amp; COMPOUNDING</span>
         <h1>股票（Stocks &amp; ETF）：所有權、搓合與複利</h1>
-        <p class="hero-lead">
+        <p class="ka-lead" style="margin-bottom: 1.15rem;">
           買進股票代表成為企業的部分股東。短期股價由買賣雙方的委託單搓合決定，長期報酬則取決於「企業盈餘複利成長」與「市場願意給多少倍本益比」。
         </p>
-        <div class="tag-row">
-          <span class="meta-tag"><strong>台灣標的：</strong>台積電 (2330) / 元大台灣50 (0050)</span>
-          <span class="meta-tag"><strong>美國標的：</strong>Apple (AAPL) / S&amp;P 500 (SPY)</span>
-          <span class="meta-tag"><strong>核心特性：</strong>無到期日、不爆倉（現股）</span>
+        <div class="ka-meta-row" style="margin-bottom: 0;">
+          <span class="ka-tag"><strong>台灣標的：</strong>台積電 (2330) / 元大台灣50 (0050)</span>
+          <span class="ka-tag"><strong>美國標的：</strong>Apple (AAPL) / S&amp;P 500 (SPY)</span>
+          <span class="ka-tag"><strong>核心特性：</strong>無到期日、不爆倉（現股）</span>
         </div>
       </div>
     </section>
+    <div id="invest-market-bar-mount"></div>
 
     <!-- Module 1: Order Book & Candlestick Formation -->
     <section class="module-section">
@@ -99,7 +105,7 @@
           <div>
             <span class="section-step">01 / 動態入門：市場微結構</span>
             <h2>即時五檔訂單簿與 K 線生成動畫</h2>
-            <p class="section-desc">觀察「市價大單」如何直接吃掉掛單推升或壓低成交價，並即時在右側繪製出一根根包含開盤、最高、最低、收盤（OHLC）的動態 K 線。試著切換右上方「台股紅漲 / 美股綠漲」，K 線色彩會即時反轉。</p>
+            <p class="section-desc">觀察「市價大單」如何直接吃掉掛單推升或壓低成交價，並即時在右側繪製出一根根包含開盤、最高、最低、收盤（OHLC）的動態 K 線。試著切換上方「台股制（紅漲綠跌）/ 國際制（綠漲紅跌）」，K 線色彩會即時反轉。</p>
           </div>
           <div class="btn-row">
             <button type="button" class="btn btn-primary" id="ob-play-btn">暫停盤中跳動</button>
@@ -357,17 +363,18 @@
     </section>
   </main>
 
-  <div id="site-pager-mount"></div>
-  <div id="site-footer-mount"></div>
+  <div id="ka-pager-mount"></div>
+  <div id="ka-footer-mount"></div>
 
   <script src="../../shared/topics.js"></script>
+  <script src="../../site.config.js"></script>
+  <script src="https://beexify.github.io/framework/v1/registry.js"></script>
+  <script src="https://beexify.github.io/framework/v1/ka.js"></script>
   <script src="../../shared/prefs.js"></script>
-  <script src="../../shared/nav.js"></script>
   <script src="../../shared/finance-math.js"></script>
   <script>
     (function () {
       'use strict';
-      window.InvestNav.init({ activeId: 'stocks', basePath: '../..' });
 
       var prefs = window.InvestPrefs;
       var math = window.FinanceMath;
@@ -613,7 +620,7 @@
         // Live price tag
         ctx.fillStyle = lastDirection >= 0 ? pal.up : pal.down;
         ctx.fillRect(w - pad.right + 2, lastY - 10, 50, 20);
-        ctx.fillStyle = '#FFFFFF';
+        ctx.fillStyle = pal.accentFg;
         ctx.font = '700 11px "JetBrains Mono", monospace';
         ctx.fillText(lastPrice.toFixed(1), w - pad.right + 7, lastY + 4);
       }

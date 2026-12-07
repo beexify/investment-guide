@@ -1,10 +1,11 @@
 /* ==========================================================================
-   投資工具互動研究室 — Theme, Market Colors, HiDPI Canvas & Format Helpers
+   投資工具互動研究室 — Knowledge Atlas Bridge for Theme, Market Colors,
+   HiDPI Canvas, In-Page Market Bar, and Financial Format Helpers.
    ========================================================================== */
 (function (root) {
   'use strict';
 
-  var THEME_KEY = 'invest-guide-theme';
+  var THEME_KEY = 'ka-theme';
   var MARKET_KEY = 'invest-guide-market';
 
   var state = {
@@ -29,10 +30,28 @@
     }
   }
 
-  function applyAttributes(dispatch) {
+  function syncThemeFromKA() {
+    if (root.KA && typeof root.KA.getTheme === 'function') {
+      state.theme = root.KA.getTheme();
+      return;
+    }
+    var attr = typeof document !== 'undefined' ? document.documentElement.dataset.theme : '';
+    if (attr === 'dark' || attr === 'light') {
+      state.theme = attr;
+      return;
+    }
+    var savedTheme = readStorage(THEME_KEY, '');
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      state.theme = savedTheme;
+    } else if (root.matchMedia && root.matchMedia('(prefers-color-scheme: dark)').matches) {
+      state.theme = 'dark';
+    }
+  }
+
+  function applyMarketAttribute(dispatch) {
     if (typeof document === 'undefined') return;
-    document.documentElement.setAttribute('data-theme', state.theme);
     document.documentElement.setAttribute('data-market', state.market);
+    syncMarketBarUI();
     if (dispatch) {
       root.dispatchEvent(new CustomEvent('invest:prefs-change', {
         detail: { theme: state.theme, market: state.market }
@@ -40,33 +59,91 @@
     }
   }
 
-  function init() {
-    var savedTheme = readStorage(THEME_KEY, '');
-    if (savedTheme === 'light' || savedTheme === 'dark') {
-      state.theme = savedTheme;
-    } else if (root.matchMedia && root.matchMedia('(prefers-color-scheme: dark)').matches) {
-      state.theme = 'dark';
+  function syncMarketBarUI() {
+    if (typeof document === 'undefined') return;
+    var btns = document.querySelectorAll('#invest-market-bar-mount [data-market-opt]');
+    for (var i = 0; i < btns.length; i++) {
+      var opt = btns[i].getAttribute('data-market-opt');
+      var active = opt === state.market;
+      btns[i].classList.toggle('is-active', active);
+      btns[i].setAttribute('aria-pressed', active ? 'true' : 'false');
     }
+  }
+
+  function renderMarketBar() {
+    if (typeof document === 'undefined') return;
+    var mount = document.getElementById('invest-market-bar-mount');
+    if (!mount) return;
+
+    mount.innerHTML =
+      '<div class="invest-market-bar" role="region" aria-label="漲跌配色制式切換">' +
+        '<div class="ka-container invest-market-bar__inner">' +
+          '<div class="invest-market-bar__label">' +
+            '<span class="market-swatch" aria-hidden="true">' +
+              '<span class="swatch-up"></span>' +
+              '<span class="swatch-down"></span>' +
+            '</span>' +
+            '<span>行情漲跌配色（即時連動全頁圖表與報價）：</span>' +
+          '</div>' +
+          '<div class="ka-segmented" role="group" aria-label="選擇台股或國際盤配色">' +
+            '<button type="button" class="ka-segmented__btn" id="btn-market-tw" data-market-opt="tw">台股制（紅漲綠跌）</button>' +
+            '<button type="button" class="ka-segmented__btn" id="btn-market-us" data-market-opt="us">國際制（綠漲紅跌）</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    var btns = mount.querySelectorAll('[data-market-opt]');
+    for (var i = 0; i < btns.length; i++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          setMarket(btn.getAttribute('data-market-opt'));
+        });
+      })(btns[i]);
+    }
+    syncMarketBarUI();
+  }
+
+  function init() {
+    syncThemeFromKA();
     var savedMarket = readStorage(MARKET_KEY, 'tw');
     state.market = (savedMarket === 'us' || savedMarket === 'tw') ? savedMarket : 'tw';
-    applyAttributes(false);
+    if (typeof document !== 'undefined') {
+      document.documentElement.setAttribute('data-market', state.market);
+      if (!document.documentElement.getAttribute('data-theme')) {
+        document.documentElement.setAttribute('data-theme', state.theme);
+      }
+    }
+    renderMarketBar();
   }
 
   function setTheme(theme) {
+    if (root.KA && typeof root.KA.setTheme === 'function') {
+      state.theme = root.KA.setTheme(theme);
+      return state.theme;
+    }
     state.theme = theme === 'dark' ? 'dark' : 'light';
     writeStorage(THEME_KEY, state.theme);
-    applyAttributes(true);
+    if (typeof document !== 'undefined') {
+      document.documentElement.setAttribute('data-theme', state.theme);
+    }
+    root.dispatchEvent(new CustomEvent('invest:prefs-change', {
+      detail: { theme: state.theme, market: state.market }
+    }));
+    return state.theme;
   }
 
   function toggleTheme() {
-    setTheme(state.theme === 'dark' ? 'light' : 'dark');
-    return state.theme;
+    if (root.KA && typeof root.KA.toggleTheme === 'function') {
+      state.theme = root.KA.toggleTheme();
+      return state.theme;
+    }
+    return setTheme(state.theme === 'dark' ? 'light' : 'dark');
   }
 
   function setMarket(market) {
     state.market = market === 'us' ? 'us' : 'tw';
     writeStorage(MARKET_KEY, state.market);
-    applyAttributes(true);
+    applyMarketAttribute(true);
   }
 
   function toggleMarket() {
@@ -75,6 +152,7 @@
   }
 
   function getState() {
+    syncThemeFromKA();
     return { theme: state.theme, market: state.market };
   }
 
@@ -88,28 +166,31 @@
   function getPalette() {
     if (typeof document === 'undefined' || !root.getComputedStyle) {
       return {
-        bg: '#F7F5F0', surface: '#FFFDF9', surfaceSubtle: '#EFECE4',
-        border: '#E3DDD3', ink: '#16191D', ink2: '#4B525C', muted: '#6E7681',
-        accent: '#0F5C4D', gold: '#B47B2B',
+        bg: '#F8F6F1', surface: '#FDFCFA', surfaceSubtle: '#F0EDE6', surfaceElevated: '#FFFFFF',
+        border: '#E2DDD3', ink: '#1D222B', ink2: '#525B6B', muted: '#768091',
+        accent: '#156B52', accentSoft: '#E6F4EF', accentFg: '#FFFFFF',
+        gold: '#B47B2B', goldSoft: 'rgba(180,123,43,0.12)',
         up: '#C93B3B', upSoft: 'rgba(201,59,59,0.12)',
         down: '#1B7F5C', downSoft: 'rgba(27,127,92,0.12)',
-        grid: 'rgba(22,25,29,0.08)', axis: 'rgba(22,25,29,0.26)',
-        warn: '#B86E14', danger: '#C93B3B'
+        grid: 'rgba(22,25,29,0.08)', axis: 'rgba(22,25,29,0.28)',
+        warn: '#A3610E', danger: '#B93225'
       };
     }
+    var kaPal = (root.KA && typeof root.KA.getPalette === 'function') ? root.KA.getPalette() : null;
     var s = root.getComputedStyle(document.documentElement);
     var v = function (name, fb) { return s.getPropertyValue(name).trim() || fb; };
     return {
-      bg: v('--bg', '#F7F5F0'),
-      surface: v('--surface', '#FFFDF9'),
-      surfaceSubtle: v('--surface-subtle', '#EFECE4'),
-      surfaceElevated: v('--surface-elevated', '#FFFFFF'),
-      border: v('--border', '#E3DDD3'),
-      ink: v('--ink', '#16191D'),
-      ink2: v('--ink-2', '#4B525C'),
-      muted: v('--muted', '#6E7681'),
-      accent: v('--accent', '#0F5C4D'),
-      accentSoft: v('--accent-soft', 'rgba(15,92,77,0.1)'),
+      bg: (kaPal && kaPal.canvas) || v('--ka-canvas', '#F8F6F1'),
+      surface: (kaPal && kaPal.surface) || v('--ka-surface', '#FDFCFA'),
+      surfaceSubtle: (kaPal && kaPal.recessed) || v('--ka-recessed', '#F0EDE6'),
+      surfaceElevated: (kaPal && kaPal.elevated) || v('--ka-elevated', '#FFFFFF'),
+      border: (kaPal && kaPal.border) || v('--ka-border', '#E2DDD3'),
+      ink: (kaPal && kaPal.ink) || v('--ka-ink', '#1D222B'),
+      ink2: (kaPal && kaPal.ink2) || v('--ka-ink-2', '#525B6B'),
+      muted: (kaPal && kaPal.muted) || v('--ka-muted', '#768091'),
+      accent: (kaPal && kaPal.accent) || v('--ka-accent', '#156B52'),
+      accentSoft: (kaPal && kaPal.accentSoft) || v('--ka-accent-soft', '#E6F4EF'),
+      accentFg: (kaPal && kaPal.accentFg) || v('--ka-accent-fg', '#FFFFFF'),
       gold: v('--gold', '#B47B2B'),
       goldSoft: v('--gold-soft', 'rgba(180,123,43,0.12)'),
       up: v('--up', '#C93B3B'),
@@ -117,13 +198,16 @@
       down: v('--down', '#1B7F5C'),
       downSoft: v('--down-soft', 'rgba(27,127,92,0.12)'),
       grid: v('--chart-grid', 'rgba(22,25,29,0.08)'),
-      axis: v('--chart-axis', 'rgba(22,25,29,0.26)'),
-      warn: v('--warn', '#B86E14'),
-      danger: v('--danger', '#C93B3B')
+      axis: v('--chart-axis', 'rgba(22,25,29,0.28)'),
+      warn: (kaPal && kaPal.warn) || v('--ka-warn', '#A3610E'),
+      danger: (kaPal && kaPal.danger) || v('--ka-danger', '#B93225')
     };
   }
 
   function setupHiDPICanvas(canvas, cssHeight) {
+    if (root.KA && typeof root.KA.setupHiDPICanvas === 'function') {
+      return root.KA.setupHiDPICanvas(canvas, cssHeight);
+    }
     if (!canvas) return null;
     var parent = canvas.parentElement;
     var width = (parent && parent.clientWidth) ? parent.clientWidth : (canvas.clientWidth || 640);
@@ -175,7 +259,20 @@
     return Boolean(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
+  // Listen to Knowledge Atlas theme switches so all financial canvases repaint immediately
+  if (typeof root.addEventListener === 'function') {
+    root.addEventListener('ka:themechange', function (ev) {
+      state.theme = (ev && ev.detail && ev.detail.theme) || (root.KA && root.KA.getTheme()) || 'light';
+      root.dispatchEvent(new CustomEvent('invest:prefs-change', {
+        detail: { theme: state.theme, market: state.market }
+      }));
+    });
+  }
+
   init();
+  if (typeof document !== 'undefined' && document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderMarketBar);
+  }
 
   root.InvestPrefs = {
     init: init,

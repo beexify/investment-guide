@@ -1,8 +1,15 @@
-# 投資工具互動研究室（Interactive Investment Research Guide）
+# 投資工具互動研究室（Investment Research Lab）
 
 以純原生 **HTML / CSS / JavaScript**（零外部建置與 API 相依）打造的多頁互動動畫投資研究網站，涵蓋 **股票、債券、期貨、選擇權** 與 **跨商品總經沙盒**，支援 **淺色／深色介面** 與 **台股紅漲綠跌／國際綠漲紅跌** 即時切換。
 
-## 線上互動網站（GitHub Pages）
+本專案已接入 **[Knowledge Atlas 統一靜態知識頁框架（`framework/v1`）](https://beexify.github.io/)**，與個人知識圖譜中央首頁及其他知識庫同源連動，共享深／淺色主題同步與最近學習紀錄（採用領域主色 `emerald`）。
+
+- 🔗 **線上互動網站（GitHub Pages）**：[https://beexify.github.io/investment-guide/](https://beexify.github.io/investment-guide/)
+- 🏠 **Knowledge Atlas 知識首頁**：[https://beexify.github.io/](https://beexify.github.io/)
+
+---
+
+## 收錄互動頁面
 
 - **首頁：四大資產風險報酬動態光譜** — https://beexify.github.io/investment-guide/
 - **主題 01：股票（訂單簿撮合、30 年複利雪球、EPS × 本益比雙擊）** — https://beexify.github.io/investment-guide/topics/stocks/
@@ -11,18 +18,21 @@
 - **主題 04：選擇權（Black-Scholes 曲面、60 天時間價值融冰、四大 Greeks 儀表板）** — https://beexify.github.io/investment-guide/topics/options/
 - **跨商品實戰：比較雷達圖與五大總經事件同步沙盒** — https://beexify.github.io/investment-guide/sandbox/
 
-## 專案架構與目錄說明
+---
+
+## 專案架構
 
 ```text
 investment-guide/
 ├── .nojekyll                      # 停用 Jekyll，確保靜態檔案與 _template 原樣發佈
+├── AGENTS.md                      # Knowledge Atlas 框架與三層元件規範
+├── site.config.js                 # 橋接 shared/topics.js 產出 window.KA_SITE
 ├── README.md                      # 本說明與未來擴充指南
 ├── index.html                     # 首頁導覽與風險報酬動態光譜
 ├── shared/
-│   ├── theme.css                  # 全站視覺系統與台美紅綠變數
+│   ├── invest.css                 # Tier 3 金融專屬樣式與台美紅綠變數（橋接 --ka-* Token）
 │   ├── topics.js                  # 【擴充核心】全站主題註冊表（Single Source of Truth）
-│   ├── prefs.js                   # 主題／紅綠配色持久化與 HiDPI Canvas 工具
-│   ├── nav.js                     # 自動生成導覽列（超過 6 個主題自動收納下拉選單）與上下頁切換
+│   ├── prefs.js                   # 橋接 window.KA 主題同步、市場配色條與 HiDPI Canvas 工具
 │   └── finance-math.js            # 純 JS 金融數學引擎（複利、保證金、Black-Scholes、債券定價、總經模擬）
 ├── topics/
 │   ├── stocks/index.html          # 股票互動頁
@@ -34,16 +44,19 @@ investment-guide/
     └── index.html                 # 跨商品雷達比較與總經實戰沙盒
 ```
 
-## 本地預覽與數學單元測試
+---
+
+## 本機預覽
 
 ```bash
-# 啟動本地靜態伺服器
 python3 -m http.server 8765
 # 瀏覽器開啟 http://localhost:8765/
 ```
 
+---
+
 ## 如何擴充新主題（3 步驟）
 
 1. **複製範本**：將 `topics/_template/index.html` 複製為 `topics/<new-slug>/index.html`（例如 `topics/etf/index.html`）。
-2. **調整頁面設定**：更新頁面 `<title>`、內容，並將底部腳本中的 `InvestNav.init({ activeId: '<new-slug>', basePath: '../..' })` 改為新的 ID。
-3. **註冊至 `shared/topics.js`**：在 `INVEST_CATALOG.topics` 中加入該筆物件並設定 `status: 'live'`、`order` 排序權重與 `metrics` 六維分數（若該 ID 原為 `planned` 預告項目，直接將 `status` 改為 `'live'` 即可）。首頁卡片、分類篩選、導覽列、上下頁切換與跨商品雷達圖會全面自動更新。
+2. **調整頁面設定**：更新頁面 `<title>`、內容與 `<body data-ka-base="../.." data-ka-page="<new-slug>">`。
+3. **註冊至 `shared/topics.js`**：在 `INVEST_CATALOG.topics` 中加入該筆物件並設定 `status: 'live'`、`order` 排序權重與 `metrics` 六維分數。首頁卡片、分類篩選、`site.config.js` 導覽選單、上下頁切換與跨商品比較雷達圖都會自動更新；並記得同步更新總站 `beexify/beexify.github.io` 的 `framework/v1/registry.js`。

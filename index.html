@@ -1,11 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-ka-accent="emerald">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>投資工具互動研究室｜股票、債券、期貨、選擇權動態視覺化指南</title>
   <meta name="description" content="以會動的圖解與即時金融模擬器，深入研究股票、債券、期貨、選擇權的運作原理、槓桿風險與總經事件反應。支援台美股市雙制與紅綠配色即時切換。">
-  <link rel="stylesheet" href="./shared/theme.css">
+  <script>try{var t=localStorage.getItem('ka-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';var m=localStorage.getItem('invest-guide-market');if(m==='us'||m==='tw')document.documentElement.dataset.market=m;}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://beexify.github.io/framework/v1/framework.css">
+  <link rel="stylesheet" href="./shared/invest.css">
   <style>
     .hero-grid {
       display: grid;
@@ -155,16 +160,16 @@
     }
   </style>
 </head>
-<body>
-  <div id="site-nav-mount"></div>
+<body data-ka-base="." data-ka-page="home">
+  <div id="ka-header-mount"></div>
 
   <main>
     <!-- Hero Section with Live Interactive Spectrum -->
-    <section class="page-hero">
-      <div class="container">
-        <span class="eyebrow">Interactive Investment Research Lab</span>
+    <section class="ka-hero">
+      <div class="ka-container">
+        <span class="ka-eyebrow">Interactive Investment Research Lab</span>
         <h1>看懂金融工具的動態本質：從現貨複利到槓桿避險</h1>
-        <p class="hero-lead">
+        <p class="ka-lead">
           每一項投資工具都有獨特的「風險報酬幾何形狀」。點擊下方光譜上的任一工具節點，或切換總經情境，直接觀察<strong>股票、債券、期貨、選擇權</strong>如何對市場變動做出完全不同的動態反應。
         </p>
 
@@ -236,6 +241,8 @@
         </div>
       </div>
     </section>
+
+    <div id="invest-market-bar-mount"></div>
 
     <!-- Dynamic Topic Directory (Driven by shared/topics.js) -->
     <section class="module-section">
@@ -314,15 +321,16 @@
     </section>
   </main>
 
-  <div id="site-footer-mount"></div>
+  <div id="ka-footer-mount"></div>
 
   <script src="./shared/topics.js"></script>
+  <script src="./site.config.js"></script>
+  <script src="https://beexify.github.io/framework/v1/registry.js"></script>
+  <script src="https://beexify.github.io/framework/v1/ka.js"></script>
   <script src="./shared/prefs.js"></script>
-  <script src="./shared/nav.js"></script>
   <script>
     (function () {
       'use strict';
-      window.InvestNav.init({ activeId: 'home', basePath: '.' });
 
       var catalog = window.INVEST_CATALOG;
       var prefs = window.InvestPrefs;
@@ -552,7 +560,7 @@
           ctx.stroke();
 
           // Node short glyph
-          ctx.fillStyle = isSel ? '#FFFFFF' : pal.ink;
+          ctx.fillStyle = isSel ? pal.accentFg : pal.ink;
           ctx.font = '700 ' + (isCompact ? '10px' : '12px') + ' "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';

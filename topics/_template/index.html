@@ -1,32 +1,39 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-ka-accent="emerald">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- TODO: 更新頁面標題與 SEO 描述 -->
   <title>新投資主題範本｜投資工具互動研究室</title>
-  <meta name="description" content="擴充新投資主題分頁的標準互動範本，已整合全站導覽列、主題配色切換與金融數學引擎。">
-  <link rel="stylesheet" href="../../shared/theme.css">
+  <meta name="description" content="擴充新投資主題分頁的標準互動範本，已整合 Knowledge Atlas 統一框架、主題配色切換與金融數學引擎。">
+  <script>try{var t=localStorage.getItem('ka-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';var m=localStorage.getItem('invest-guide-market');if(m==='us'||m==='tw')document.documentElement.dataset.market=m;}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://beexify.github.io/framework/v1/framework.css">
+  <link rel="stylesheet" href="../../shared/invest.css">
 </head>
-<body>
-  <div id="site-nav-mount"></div>
+<!-- TODO: 將 data-ka-page 換成你在 shared/topics.js 註冊的 id -->
+<body data-ka-base="../.." data-ka-page="stocks">
+  <div id="ka-header-mount"></div>
 
   <main>
-    <section class="page-hero">
-      <div class="container">
-        <span class="eyebrow">TOPIC TEMPLATE ・ NEW INSTRUMENT</span>
+    <section class="ka-hero">
+      <div class="ka-container">
+        <span class="ka-eyebrow">TOPIC TEMPLATE ・ NEW INSTRUMENT</span>
         <!-- 每頁保持單一 <h1> -->
         <h1>新主題標題（例如：ETF 指數投資）</h1>
-        <p class="hero-lead">
+        <p class="ka-lead" style="margin-bottom: 1.15rem;">
           在此撰寫本投資工具的核心介紹：它解決什麼投資需求？具備哪些報酬來源與關鍵風險？
         </p>
-        <div class="tag-row">
-          <span class="meta-tag"><strong>台灣標的：</strong>填入代表性台股/ETF</span>
-          <span class="meta-tag"><strong>美國標的：</strong>填入代表性美股/ETF</span>
-          <span class="meta-tag"><strong>擴充步驟：</strong>於 shared/topics.js 註冊此主題 ID</span>
+        <div class="ka-meta-row" style="margin-bottom: 0;">
+          <span class="ka-tag"><strong>台灣標的：</strong>填入代表性台股/ETF</span>
+          <span class="ka-tag"><strong>美國標的：</strong>填入代表性美股/ETF</span>
+          <span class="ka-tag"><strong>擴充步驟：</strong>於 shared/topics.js 註冊此主題 ID</span>
         </div>
       </div>
     </section>
+    <div id="invest-market-bar-mount"></div>
 
     <!-- 模組 1：直覺運作原理動畫 -->
     <section class="module-section">
@@ -67,19 +74,18 @@
     </section>
   </main>
 
-  <div id="site-pager-mount"></div>
-  <div id="site-footer-mount"></div>
+  <div id="ka-pager-mount"></div>
+  <div id="ka-footer-mount"></div>
 
   <script src="../../shared/topics.js"></script>
+  <script src="../../site.config.js"></script>
+  <script src="https://beexify.github.io/framework/v1/registry.js"></script>
+  <script src="https://beexify.github.io/framework/v1/ka.js"></script>
   <script src="../../shared/prefs.js"></script>
-  <script src="../../shared/nav.js"></script>
   <script src="../../shared/finance-math.js"></script>
   <script>
     (function () {
       'use strict';
-      // TODO: 將 activeId 換成你在 shared/topics.js 註冊的 id
-      window.InvestNav.init({ activeId: 'stocks', basePath: '../..' });
-
       var prefs = window.InvestPrefs;
       var slider = document.getElementById('tpl-slider');
       var valEl = document.getElementById('tpl-val');

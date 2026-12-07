@@ -1,11 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-ka-accent="emerald">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>跨商品比較與總經事件沙盒｜投資工具互動研究室</title>
   <meta name="description" content="以六維互動雷達圖對比股票、債券、期貨與選擇權，並在五大總經事件（牛市、升息、閃崩、橫盤、降息）同步模擬 60 天資金淨值賽道。">
-  <link rel="stylesheet" href="../shared/theme.css">
+  <script>try{var t=localStorage.getItem('ka-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';var m=localStorage.getItem('invest-guide-market');if(m==='us'||m==='tw')document.documentElement.dataset.market=m;}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://beexify.github.io/framework/v1/framework.css">
+  <link rel="stylesheet" href="../shared/invest.css">
   <style>
     .check-pills {
       display: flex;
@@ -85,19 +90,20 @@
     }
   </style>
 </head>
-<body>
-  <div id="site-nav-mount"></div>
+<body data-ka-base=".." data-ka-page="sandbox">
+  <div id="ka-header-mount"></div>
 
   <main>
-    <section class="page-hero">
-      <div class="container">
-        <span class="eyebrow">05 / CROSS-ASSET LAB &amp; MACRO SANDBOX</span>
+    <section class="ka-hero">
+      <div class="ka-container">
+        <span class="ka-eyebrow">05 / CROSS-ASSET LAB &amp; MACRO SANDBOX</span>
         <h1>跨商品比較與總經事件實戰沙盒</h1>
-        <p class="hero-lead">
+        <p class="ka-lead">
           投資沒有單一「最強的工具」，只有「最適合當前市場環境與個人風控的工具」。在這裡你可以同時疊加四類資產的結構特徵，並讓它們在五大總經事件中展開 60 天資金賽跑。
         </p>
       </div>
     </section>
+    <div id="invest-market-bar-mount"></div>
 
     <!-- Module 1: Data-Driven Radar & Comparison Table -->
     <section class="module-section">
@@ -230,17 +236,18 @@
     </section>
   </main>
 
-  <div id="site-pager-mount"></div>
-  <div id="site-footer-mount"></div>
+  <div id="ka-pager-mount"></div>
+  <div id="ka-footer-mount"></div>
 
   <script src="../shared/topics.js"></script>
+  <script src="../site.config.js"></script>
+  <script src="https://beexify.github.io/framework/v1/registry.js"></script>
+  <script src="https://beexify.github.io/framework/v1/ka.js"></script>
   <script src="../shared/prefs.js"></script>
-  <script src="../shared/nav.js"></script>
   <script src="../shared/finance-math.js"></script>
   <script>
     (function () {
       'use strict';
-      window.InvestNav.init({ activeId: 'sandbox', basePath: '..' });
 
       var catalog = window.INVEST_CATALOG;
       var prefs = window.InvestPrefs;
