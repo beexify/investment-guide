@@ -89,11 +89,11 @@
         <div class="split-layout">
           <div class="panel">
             <div class="control-group">
-              <div class="control-label"><span>債券票面利率 (Coupon Rate)</span><span class="control-val" id="b-coupon-val">4.5%</span></div>
+              <div class="control-label"><span>債券票面利率（Coupon Rate）</span><span class="control-val" id="b-coupon-val">4.5%</span></div>
               <input type="range" id="b-coupon" min="1" max="8" step="0.5" value="4.5">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>債券到期年期 (Maturity)</span><span class="control-val" id="b-years-val">5 年（10 期）</span></div>
+              <div class="control-label"><span>債券到期年期（Maturity）</span><span class="control-val" id="b-years-val">5 年（10 期）</span></div>
               <input type="range" id="b-years" min="2" max="10" step="1" value="5">
             </div>
             <div class="metric-grid" style="grid-template-columns: 1fr 1fr;">
@@ -137,16 +137,16 @@
             <p class="section-desc">想像你手上有票面利率 4.0% 的舊債券，但市場新發行的公債殖利率突然升到 5.5%：大家只願意打折買你的舊債。年期越長的債券，受利率變動影響的「存續期間（Duration）」槓桿越大！</p>
           </div>
           <div class="seg-group" id="yield-presets">
-            <button type="button" class="seg-btn active" data-y="4.0">平價發行 (4.0%)</button>
-            <button type="button" class="seg-btn" data-y="5.5">暴力升息 (+1.5%)</button>
-            <button type="button" class="seg-btn" data-y="2.5">降息循環 (-1.5%)</button>
+            <button type="button" class="seg-btn active" data-y="4.0">平價發行（4.0%）</button>
+            <button type="button" class="seg-btn" data-y="5.5">暴力升息（+1.5%）</button>
+            <button type="button" class="seg-btn" data-y="2.5">降息循環（-1.5%）</button>
           </div>
         </div>
 
         <div class="split-layout">
           <div class="panel">
             <div class="control-group">
-              <div class="control-label"><span>市場殖利率 (Market Yield)</span><span class="control-val" id="d-yield-val">4.00%</span></div>
+              <div class="control-label"><span>市場殖利率（Market Yield）</span><span class="control-val" id="d-yield-val">4.00%</span></div>
               <input type="range" id="d-yield" min="1.5" max="7.5" step="0.1" value="4.0">
             </div>
 
@@ -186,7 +186,7 @@
               <h3 class="stage-title">2 年短債 vs 20 年長債：利率衝擊價格曲線（凸性比較）</h3>
               <div class="legend-inline">
                 <span class="legend-item"><span class="legend-dot" style="background: var(--gold)"></span>2 年期短債</span>
-                <span class="legend-item"><span class="legend-dot" style="background: var(--accent)"></span>20 年期長債 (TLT/00679B)</span>
+                <span class="legend-item"><span class="legend-dot" style="background: var(--accent)"></span>20 年期長債（TLT / 00679B）</span>
               </div>
             </div>
             <div class="canvas-wrap">
@@ -258,13 +258,13 @@
           </article>
           <article class="rating-card">
             <span class="rating-pill">A – BBB ・ 投資等級債</span>
-            <h3>大型龍頭企業公司債 (IG)</h3>
+            <h3>大型龍頭企業公司債（IG）</h3>
             <p style="font-size: 0.9rem;">如蘋果、微軟、金融巨頭發行的債券。殖利率通常比公債高出 0.8%–1.8%，兼顧穩定現金流與可控信用風險。</p>
             <div class="muted-text num" style="font-size: 0.8rem;">違約率：低｜利差：+80 – +180 bps</div>
           </article>
           <article class="rating-card">
             <span class="rating-pill">BB 以下 ・ 非投資等級債</span>
-            <h3>高收益／非投資等級債 (HY)</h3>
+            <h3>非投資等級債／高收益債（HY）</h3>
             <p style="font-size: 0.9rem;">票面利率高（+3.5% 以上利差），但景氣衰退時企業違約風險驟升，走勢反而會像「股票」一樣同步下跌，較難在崩盤時提供避險。</p>
             <div class="muted-text num" style="font-size: 0.8rem;">違約率：較高｜股債相關性：偏高</div>
           </article>
@@ -441,11 +441,11 @@
         var b20 = math.bondPricing({ faceValue: 100, couponRate: 4.0, marketYield: mYield, years: 20 });
 
         document.getElementById('m-p2').textContent = b2.price.toFixed(2);
-        document.getElementById('m-d2').textContent = '修正存續期間 ' + b2.modifiedDuration.toFixed(1) + ' 年 (' + prefs.fmtPct(b2.price - 100, 1) + ')';
+        document.getElementById('m-d2').textContent = '修正存續期間 ' + b2.modifiedDuration.toFixed(1) + ' 年（' + prefs.fmtPct(b2.price - 100, 1) + '）';
         var p20El = document.getElementById('m-p20');
         p20El.textContent = b20.price.toFixed(2);
         p20El.className = 'metric-value ' + (b20.price >= 100 ? 'up-text' : 'down-text');
-        document.getElementById('m-d20').textContent = '修正存續期間 ' + b20.modifiedDuration.toFixed(1) + ' 年 (' + prefs.fmtPct(b20.price - 100, 1) + ')';
+        document.getElementById('m-d20').textContent = '修正存續期間 ' + b20.modifiedDuration.toFixed(1) + ' 年（' + prefs.fmtPct(b20.price - 100, 1) + '）';
 
         // Seesaw tilt: higher market yield => left side (yield) rises, right side (bond price) falls (positive angle = clockwise)
         var angle = Math.max(-16, Math.min(16, (mYield - 4.0) * 4.5));

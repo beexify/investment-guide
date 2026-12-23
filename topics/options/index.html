@@ -73,7 +73,7 @@
         <span class="ka-eyebrow">04 / OPTIONS &amp; CONVEXITY</span>
         <h1>選擇權（Options）：非線性損益、時間流逝與 Greeks</h1>
         <p class="ka-lead" style="margin-bottom: 1.15rem;">
-          選擇權把市場切分成「買方（支付權利金，虧損鎖定、獲利可無限或極高）」與「賣方（先收權利金，承受時間流逝優勢但須繳保證金扛波動風險）」，是少數能精準塑形非對稱損益的金融工具。
+          選擇權把市場切分成「買方（支付權利金，虧損鎖定、獲利可無限或極高）」與「賣方（先收權利金，享有時間流逝優勢但須繳保證金扛波動風險）」，是少數能精準塑形非對稱損益的金融工具。
         </p>
         <div class="ka-meta-row" style="margin-bottom: 0;">
           <span class="ka-tag"><strong>台灣標的：</strong>台指選擇權 TXO（每點 NT$50）</span>
@@ -112,19 +112,19 @@
         <div class="split-layout">
           <div class="panel">
             <div class="control-group">
-              <div class="control-label"><span>標的現價 (Spot Price S)</span><span class="control-val" id="o-s-val">100</span></div>
+              <div class="control-label"><span>標的現價（Spot Price S）</span><span class="control-val" id="o-s-val">100</span></div>
               <input type="range" id="o-s" min="70" max="130" step="0.5" value="100">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>履約價 (Strike K)</span><span class="control-val" id="o-k-val">100</span></div>
+              <div class="control-label"><span>履約價（Strike K）</span><span class="control-val" id="o-k-val">100</span></div>
               <input type="range" id="o-k" min="80" max="120" step="1" value="100">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>距離到期天數 (DTE)</span><span class="control-val" id="o-dte-val">60 天</span></div>
+              <div class="control-label"><span>距離到期天數（DTE）</span><span class="control-val" id="o-dte-val">60 天</span></div>
               <input type="range" id="o-dte" min="0" max="60" step="1" value="60">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>隱含波動率 (IV)</span><span class="control-val" id="o-iv-val">24%</span></div>
+              <div class="control-label"><span>隱含波動率（IV）</span><span class="control-val" id="o-iv-val">24%</span></div>
               <input type="range" id="o-iv" min="10" max="80" step="1" value="24">
             </div>
 
@@ -134,7 +134,7 @@
             </div>
 
             <div class="callout" id="o-strat-box" style="margin-top: 16px;">
-              <strong id="o-strat-name">買進買權 (Buy Call)</strong>
+              <strong id="o-strat-name">買進買權（Buy Call）</strong>
               <div style="margin-top:4px; font-size:0.84rem;">
                 <div>最大獲利：<span id="o-max-prof">—</span></div>
                 <div>最大虧損：<span id="o-max-loss">—</span></div>
@@ -261,12 +261,12 @@
                 <td>須存入保證金，盤中大幅逆勢波動會面臨追繳風險</td>
               </tr>
               <tr>
-                <td><strong>時間價值 (Theta)</strong></td>
+                <td><strong>時間價值（Theta）</strong></td>
                 <td>時間是敵人：盤整不動每天自動縮水</td>
                 <td>時間是朋友：盤整或小幅波動都能穩定收割時間價值</td>
               </tr>
               <tr>
-                <td><strong>隱含波動率 (Vega)</strong></td>
+                <td><strong>隱含波動率（Vega）</strong></td>
                 <td>偏好買在低波動率、等待大行情爆發</td>
                 <td>偏好賣在高恐慌（高 IV），事件揭曉後 IV 回落獲利</td>
               </tr>

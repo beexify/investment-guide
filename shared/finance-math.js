@@ -274,7 +274,7 @@
     switch (strategyId) {
       case 'buy_call':
         return {
-          name: '買進買權 (Buy Call)',
+          name: '買進買權（Buy Call）',
           spotLeg: 0,
           legs: [{ type: 'call', K: K, qty: 1 }],
           maxProfitLabel: '理論無限（隨價格大漲放大）',
@@ -282,7 +282,7 @@
         };
       case 'buy_put':
         return {
-          name: '買進賣權 (Buy Put)',
+          name: '買進賣權（Buy Put）',
           spotLeg: 0,
           legs: [{ type: 'put', K: K, qty: 1 }],
           maxProfitLabel: '有限但極高（標的跌至 0）',
@@ -290,7 +290,7 @@
         };
       case 'sell_call':
         return {
-          name: '賣出買權 (Sell Call)',
+          name: '賣出買權（Sell Call）',
           spotLeg: 0,
           legs: [{ type: 'call', K: K, qty: -1 }],
           maxProfitLabel: '有限（最大為收取權利金）',
@@ -298,7 +298,7 @@
         };
       case 'sell_put':
         return {
-          name: '賣出賣權 (Sell Put)',
+          name: '賣出賣權（Sell Put）',
           spotLeg: 0,
           legs: [{ type: 'put', K: K, qty: -1 }],
           maxProfitLabel: '有限（最大為收取權利金）',
@@ -306,7 +306,7 @@
         };
       case 'covered_call':
         return {
-          name: '掩護性買權 (Covered Call)',
+          name: '掩護性買權（Covered Call）',
           spotLeg: 1,
           legs: [{ type: 'call', K: K + step, qty: -1 }],
           maxProfitLabel: '鎖定於（上方履約價 − 進場價）+ 權利金',
@@ -314,7 +314,7 @@
         };
       case 'bull_call_spread':
         return {
-          name: '多頭價差 (Bull Call Spread)',
+          name: '多頭價差（Bull Call Spread）',
           spotLeg: 0,
           legs: [
             { type: 'call', K: K, qty: 1 },
@@ -325,7 +325,7 @@
         };
       case 'long_straddle':
         return {
-          name: '買進跨式 (Long Straddle)',
+          name: '買進跨式（Long Straddle）',
           spotLeg: 0,
           legs: [
             { type: 'call', K: K, qty: 1 },

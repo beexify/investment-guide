@@ -155,7 +155,7 @@
           <div>
             <span class="section-step">02 / 同步動態賽道模擬</span>
             <h2>五大總經劇本：同本金 60 天資金實戰比較</h2>
-            <p class="section-desc">假設將相同本金分別投入「1x 現貨股票」、「5x 槓桿做多期貨（含 25% 風險指標強制斷頭機制）」、「60 天價平選擇權（Black-Scholes 逐日計價）」與「20 年長天期美債」，觀察劇本推進 60 天後的結局差異。</p>
+            <p class="section-desc">假設將相同本金分別投入「1x 現貨股票」、「5x 槓桿做多期貨（含 25% 風險指標強制平倉（斷頭）機制）」、「60 天價平選擇權（Black-Scholes 逐日計價）」與「20 年長天期美債」，觀察劇本推進 60 天後的結局差異。</p>
           </div>
           <div class="seg-group" id="sb-cap-btns">
             <button type="button" class="seg-btn active" data-cap="300000" data-cur="TWD">投入 NT$300,000</button>
@@ -422,7 +422,7 @@
           { key: 'stocks', name: '1x 現貨股票', color: pal.accent, data: series.stocks },
           { key: 'bonds', name: '20Y 長天期美債', color: '#3D7A9E', data: series.bonds },
           { key: 'futures', name: '5x 槓桿期貨', color: pal.up, data: series.futures },
-          { key: 'options', name: '選擇權 (' + (sbOptMode === 'call' ? 'Buy Call' : 'Buy Put') + ')', color: pal.gold, data: series.options }
+          { key: 'options', name: '選擇權（' + (sbOptMode === 'call' ? 'Buy Call' : 'Buy Put') + '）', color: pal.gold, data: series.options }
         ];
 
         var minV = Infinity, maxV = -Infinity;
@@ -502,14 +502,24 @@
         }
 
         // Update KPI cards at current day
+        function calcRunningMdd(arr, upToDay) {
+          var peak = arr[0] || 1;
+          var maxDd = 0;
+          for (var k = 0; k <= upToDay; k++) {
+            if (arr[k] > peak) peak = arr[k];
+            var dPct = peak > 0 ? ((peak - arr[k]) / peak) * 100 : 0;
+            if (dPct > maxDd) maxDd = dPct;
+          }
+          return maxDd;
+        }
         var kpiGrid = document.getElementById('sb-kpi-grid');
         kpiGrid.innerHTML = tracks.map(function (tr) {
           var valNow = tr.data[day];
           var retPct = ((valNow / sbCapital) - 1) * 100;
-          var dd = currentSim.metrics[tr.key].maxDrawdownPct;
+          var dd = calcRunningMdd(tr.data, day);
           var extra = (tr.key === 'futures' && currentSim.liquidatedDay !== null && day >= currentSim.liquidatedDay)
             ? '<span class="down-text" style="font-weight:700;">已斷頭平倉</span>'
-            : ('過程最大跌幅（MDD）：-' + dd.toFixed(1) + '%');
+            : ('過程最大跌幅（MDD）：' + (dd > 0.05 ? '-' : '') + dd.toFixed(1) + '%');
           return (
             '<div class="race-card" style="border-top-color:' + tr.color + ';">' +
               '<div class="metric-label">' + tr.name + '</div>' +
