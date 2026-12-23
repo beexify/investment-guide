@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>期貨（Futures）互動圖解｜投資工具互動研究室</title>
-  <meta name="description" content="透過結算所每日洗價現金流動畫、保證金水位計與斷頭模擬器（微台/小台/大台/MES），以及正逆價差收斂動畫，透視期貨槓桿與風險。">
+  <meta name="description" content="透過結算所每日洗價現金流動畫、保證金水位計與斷頭模擬器（微台指／小台指／大台指／MES），以及正逆價差收斂動畫，透視期貨槓桿與風險。">
   <script>try{var t=localStorage.getItem('ka-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';var m=localStorage.getItem('invest-guide-market');if(m==='us'||m==='tw')document.documentElement.dataset.market=m;}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,15 +70,15 @@
           </div>
           <div class="btn-row">
             <button type="button" class="btn btn-primary" id="mtm-auto-btn">暫停自動洗價</button>
-            <button type="button" class="btn btn-up" id="mtm-up-btn">模擬收盤上漲 (+120點)</button>
-            <button type="button" class="btn btn-down" id="mtm-down-btn">模擬收盤下跌 (-120點)</button>
+            <button type="button" class="btn btn-up" id="mtm-up-btn">模擬收盤上漲（+120 點）</button>
+            <button type="button" class="btn btn-down" id="mtm-down-btn">模擬收盤下跌（-120 點）</button>
           </div>
         </div>
 
         <div class="stage-panel">
           <div class="stage-header">
             <h3 class="stage-title">結算所雙邊保證金即時清算示意</h3>
-            <span class="num" id="mtm-status-text" style="font-size:0.86rem;">模擬盤中結算準備中…</span>
+            <span class="num" id="mtm-status-text" style="font-size:0.86rem;">模擬盤中結算準備中……</span>
           </div>
           <div class="canvas-wrap">
             <canvas id="mtm-canvas" aria-label="期貨每日洗價資金流動畫"></canvas>
@@ -93,7 +93,7 @@
         <div class="section-header">
           <div>
             <span class="section-step">02 / 核心風險課：為何 10% 波動就可能斷頭？</span>
-            <h2>槓桿倍數、保證金水位計與斷頭（Margin Call）模擬器</h2>
+            <h2>槓桿倍數、保證金水位計與追繳／斷頭模擬器</h2>
             <p class="section-desc">選擇台指或美股微型合約，拖曳指數價位或直接播放「急殺閃崩」市場劇本，親眼看權益數跌破維持保證金線，並對比「同樣本金買現貨」的損益差距。</p>
           </div>
           <div class="seg-group" id="fut-contract-btns">
@@ -144,9 +144,9 @@
               <div class="tank-panel">
                 <span class="stage-title" style="margin-bottom: 8px;">保證金權益水位計</span>
                 <div class="canvas-wrap" style="border:none; background:transparent;">
-                  <canvas id="tank-canvas" aria-label="保證金維持率與斷頭水位計"></canvas>
+                  <canvas id="tank-canvas" aria-label="保證金風險指標與斷頭水位計"></canvas>
                 </div>
-                <div class="num muted-text" id="tank-ratio-lbl" style="font-size:0.82rem; margin-top:6px;">維持率：100.0%</div>
+                <div class="num muted-text" id="tank-ratio-lbl" style="font-size:0.82rem; margin-top:6px;">風險指標：100.0%</div>
               </div>
 
               <div style="min-width:0;">
@@ -176,7 +176,7 @@
 
                 <div class="metric-grid" style="grid-template-columns: 1fr 1fr; margin-top: 12px;">
                   <div class="metric-box">
-                    <div class="metric-label">跌破／漲破追繳價（77% 水位）</div>
+                    <div class="metric-label" id="fm-call-label">跌破／漲破追繳價（77% 維持線）</div>
                     <div class="metric-value gold-text" id="fm-call-price">—</div>
                   </div>
                   <div class="metric-box">
@@ -202,8 +202,8 @@
           </div>
           <div class="btn-row">
             <div class="seg-group" id="basis-mode-btns">
-              <button type="button" class="seg-btn active" data-bmode="contango">正價差 (期貨 &gt; 現貨)</button>
-              <button type="button" class="seg-btn" data-bmode="backwardation">逆價差 (期貨 &lt; 現貨)</button>
+              <button type="button" class="seg-btn active" data-bmode="contango">正價差（期貨 &gt; 現貨）</button>
+              <button type="button" class="seg-btn" data-bmode="backwardation">逆價差（期貨 &lt; 現貨）</button>
             </div>
             <button type="button" class="btn btn-primary" id="basis-play-btn">播放 T-30 到期收斂</button>
           </div>
@@ -222,7 +222,7 @@
             <canvas id="basis-canvas" aria-label="正逆價差與結算收斂動畫"></canvas>
           </div>
           <div class="callout">
-            <strong>實戰含義：</strong>當市場處於大幅<strong>正價差（Contango）</strong>時，長線買多期貨若每月轉倉（平舊倉買貴一點的新月合約），會累積隱性「轉倉成本」；反之台股除權息旺季常見大幅<strong>逆價差</strong>，反映的是未來配息蒸發的點數貼水，而非真正的便宜折價。
+            <strong>實戰含義：</strong>當市場處於大幅<strong>正價差（Contango）</strong>時，長線買多期貨若每月轉倉（平舊倉買貴一點的新月合約），會累積隱性「轉倉成本」；反之台股除權息旺季常見大幅<strong>逆價差</strong>，反映的是未來除權息蒸發的點數折價，而非真正的便宜錯價。
           </div>
         </div>
       </div>
@@ -444,6 +444,8 @@
         spEl.className = 'metric-value ' + (sim.spotPnl >= 0 ? 'up-text' : 'down-text');
         document.getElementById('fm-spot-roi').textContent = '現貨報酬率：' + prefs.fmtPct(sim.spotReturnPct, 2);
 
+        var maintPct = Math.round((c.maint / c.init) * 100);
+        document.getElementById('fm-call-label').textContent = '跌破／漲破追繳價（' + maintPct + '% 維持線）';
         document.getElementById('fm-call-price').textContent = prefs.fmtNum(Math.round(sim.marginCallPrice));
         document.getElementById('fm-liq-price').textContent = prefs.fmtNum(Math.round(sim.liquidationPrice));
 
@@ -452,7 +454,7 @@
         alertBox.className = 'callout' + (sim.status === 'liquidated' ? ' danger' : (sim.status === 'margin_call' || sim.status === 'warning' ? ' warn' : ''));
         alertTxt.textContent = sim.statusLabel + '（目前權益數：' + prefs.fmtMoney(Math.max(0, sim.equity), c.currency) + '）';
 
-        document.getElementById('tank-ratio-lbl').textContent = '維持率：' + Math.max(0, sim.maintenanceRatio).toFixed(1) + '%';
+        document.getElementById('tank-ratio-lbl').textContent = '風險指標：' + Math.max(0, sim.maintenanceRatio).toFixed(1) + '%';
         drawTank(sim, c.currency);
       }
 

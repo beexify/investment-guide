@@ -128,7 +128,7 @@
                     <th>工具</th>
                     <th>槓桿</th>
                     <th>時間耗損</th>
-                    <th>爆倉風險</th>
+                    <th>斷頭風險</th>
                   </tr>
                 </thead>
                 <tbody id="radar-table-body"></tbody>
@@ -138,7 +138,7 @@
 
           <div class="stage-panel">
             <div class="stage-header">
-              <h3 class="stage-title">六大面向雷達對比（1 分最低 ～ 5 分最高）</h3>
+              <h3 class="stage-title">六大面向雷達對比（1 分最低 – 5 分最高）</h3>
             </div>
             <div class="canvas-wrap">
               <canvas id="radar-canvas" aria-label="投資工具六維雷達比較圖"></canvas>
@@ -155,7 +155,7 @@
           <div>
             <span class="section-step">02 / 同步動態賽道模擬</span>
             <h2>五大總經劇本：同本金 60 天資金實戰比較</h2>
-            <p class="section-desc">假設將相同本金分別投入「1x 現貨股票」、「5x 槓桿做多期貨（含 25% 維持率強制斷頭機制）」、「60 天價平選擇權（Black-Scholes 逐日計價）」與「20 年長天期美債」，觀察劇本推進 60 天後的結局差異。</p>
+            <p class="section-desc">假設將相同本金分別投入「1x 現貨股票」、「5x 槓桿做多期貨（含 25% 風險指標強制斷頭機制）」、「60 天價平選擇權（Black-Scholes 逐日計價）」與「20 年長天期美債」，觀察劇本推進 60 天後的結局差異。</p>
           </div>
           <div class="seg-group" id="sb-cap-btns">
             <button type="button" class="seg-btn active" data-cap="300000" data-cur="TWD">投入 NT$300,000</button>
@@ -167,7 +167,7 @@
           <button type="button" class="seg-btn active" data-sc="bull">1. 溫和長多牛市 (+18%)</button>
           <button type="button" class="seg-btn" data-sc="rate_hike">2. 央行暴力升息 (+2.0%)</button>
           <button type="button" class="seg-btn" data-sc="crash">3. 黑天鵝閃崩 (-25%)</button>
-          <button type="button" class="seg-btn" data-sc="sideways">4. 區間橫盤 60 天 (0%)</button>
+          <button type="button" class="seg-btn" data-sc="sideways">4. 區間震盪 60 天 (0%)</button>
           <button type="button" class="seg-btn" data-sc="recession_cut">5. 景氣衰退啟動降息 (-1.5%)</button>
         </div>
 
@@ -217,15 +217,15 @@
         <div class="panel" style="margin-bottom: 18px;">
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px;">
             <div class="control-group" style="margin-bottom:0;">
-              <div class="control-label"><span>預期持有週期</span><span class="control-val" id="fit-h-val">中長期 (1–10 年)</span></div>
+              <div class="control-label"><span>預期持有週期</span><span class="control-val" id="fit-h-val">中長期（3–10 年）</span></div>
               <input type="range" id="fit-h" min="1" max="5" step="1" value="4">
             </div>
             <div class="control-group" style="margin-bottom:0;">
-              <div class="control-label"><span>可承受單筆波動風險</span><span class="control-val" id="fit-r-val">中等 (可承受 -20%)</span></div>
+              <div class="control-label"><span>可承受單筆波動風險</span><span class="control-val" id="fit-r-val">中等（約 -20%）</span></div>
               <input type="range" id="fit-r" min="1" max="5" step="1" value="3">
             </div>
             <div class="control-group" style="margin-bottom:0;">
-              <div class="control-label"><span>每週可盯盤與研究時間</span><span class="control-val" id="fit-t-val">適中 (每週 1–3 小時)</span></div>
+              <div class="control-label"><span>每週可盯盤與研究時間</span><span class="control-val" id="fit-t-val">適中（每週 1–3 小時）</span></div>
               <input type="range" id="fit-t" min="1" max="5" step="1" value="3">
             </div>
           </div>
@@ -282,7 +282,7 @@
         var tbody = document.getElementById('radar-table-body');
         tbody.innerHTML = radarTopics.map(function (t) {
           var tdSafe = t.metrics.timeDecaySafety >= 4 ? '無時間耗損' : '隨到期耗損';
-          var liq = t.id === 'futures' ? '有（維持率追繳）' : (t.id === 'options' ? '買方無／賣方有' : '無強制砍倉');
+          var liq = t.id === 'futures' ? '有（追繳與斷頭）' : (t.id === 'options' ? '買方無／賣方有' : '無強制平倉');
           return (
             '<tr>' +
               '<td><strong>' + t.shortTitle + '</strong></td>' +
@@ -509,7 +509,7 @@
           var dd = currentSim.metrics[tr.key].maxDrawdownPct;
           var extra = (tr.key === 'futures' && currentSim.liquidatedDay !== null && day >= currentSim.liquidatedDay)
             ? '<span class="down-text" style="font-weight:700;">已斷頭平倉</span>'
-            : ('過程最大回撤：-' + dd.toFixed(1) + '%');
+            : ('過程最大跌幅（MDD）：-' + dd.toFixed(1) + '%');
           return (
             '<div class="race-card" style="border-top-color:' + tr.color + ';">' +
               '<div class="metric-label">' + tr.name + '</div>' +
@@ -599,9 +599,9 @@
         var rVal = Number(fitR.value); // 1 (極保守) .. 5 (可接受高槓桿劇烈波動)
         var tVal = Number(fitT.value); // 1 (幾乎不看盤) .. 5 (每天盯盤研究)
 
-        var hLabels = ['極短線 (數天內)', '波段 (1–3 個月)', '中期 (1–3 年)', '中長期 (3–10 年)', '超長期 (10 年以上)'];
-        var rLabels = ['保守 (僅容許 -5%)', '穩健 (約 -10%)', '中等 (約 -20%)', '積極 (約 -35%)', '高風險 (可承受槓桿虧損)'];
-        var tLabels = ['極低 (每月 10 分鐘)', '低 (每月 1 小時)', '適中 (每週 1–3 小時)', '高 (每天看盤研究)', '極高 (盤中即時操作)'];
+        var hLabels = ['極短線（數天內）', '波段（1–3 個月）', '中期（1–3 年）', '中長期（3–10 年）', '超長期（10 年以上）'];
+        var rLabels = ['保守（僅容許 -5%）', '穩健（約 -10%）', '中等（約 -20%）', '積極（約 -35%）', '高風險（可承受槓桿虧損）'];
+        var tLabels = ['極低（每月 10 分鐘）', '低（每月 1 小時）', '適中（每週 1–3 小時）', '高（每天看盤研究）', '極高（盤中即時操作）'];
 
         document.getElementById('fit-h-val').textContent = hLabels[hVal - 1];
         document.getElementById('fit-r-val').textContent = rLabels[rVal - 1];
@@ -610,28 +610,28 @@
         var candidates = [
           {
             id: 'stocks',
-            name: '股票 (Stocks & ETF)',
+            name: '股票（Stocks & ETF）',
             path: '../topics/stocks/index.html',
             score: Math.round((hVal * 10 + (6 - Math.abs(rVal - 3)) * 5 + (6 - Math.abs(tVal - 2)) * 4) / 0.95),
             reason: '免盯盤、沒有到期日，最能把長期投資時間轉化為企業複利。'
           },
           {
             id: 'bonds',
-            name: '債券 (Bonds)',
+            name: '債券（Bonds）',
             path: '../topics/bonds/index.html',
             score: Math.round(((6 - rVal) * 11 + hVal * 6 + (6 - tVal) * 6) / 1.15),
             reason: '波動相較股市溫和且具固定票息現金流，適合重視下檔保護的配置。'
           },
           {
             id: 'futures',
-            name: '期貨 (Futures)',
+            name: '期貨（Futures）',
             path: '../topics/futures/index.html',
             score: Math.round((rVal * 9 + tVal * 9 + (6 - hVal) * 7) / 1.25),
             reason: '適合有充裕盯盤時間、嚴格停損紀律，並追求短線雙向高資金效率的操作者。'
           },
           {
             id: 'options',
-            name: '選擇權 (Options)',
+            name: '選擇權（Options）',
             path: '../topics/options/index.html',
             score: Math.round((rVal * 6 + tVal * 8 + (6 - Math.abs(hVal - 2)) * 6) / 1.0),
             reason: '適合波段事件交易、組合保護避險（如 Covered Call）與控制最大虧損上限。'
@@ -652,7 +652,7 @@
             '<article class="fit-card' + (isTop ? ' top-pick' : '') + '">' +
               '<div>' +
                 '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
-                  '<span class="topic-badge">' + (isTop ? '★ 高度契合推薦' : '研究匹配度') + '</span>' +
+                  '<span class="topic-badge">' + (isTop ? '★ 高度契合推薦' : '研究契合度') + '</span>' +
                   '<span class="num" style="font-weight:700;">' + c.score + ' / 100</span>' +
                 '</div>' +
                 '<h3 style="margin-bottom:6px;">' + c.name + '</h3>' +

@@ -1,6 +1,6 @@
 # 投資工具互動研究室（Investment Research Lab）
 
-以純原生 **HTML / CSS / JavaScript**（零外部建置與 API 相依）打造的多頁互動動畫投資研究網站，涵蓋 **股票、債券、期貨、選擇權** 與 **跨商品總經沙盒**，支援 **淺色／深色介面** 與 **台股紅漲綠跌／國際綠漲紅跌** 即時切換。
+以純原生 **HTML / CSS / JavaScript**（零外部建置與 API 相依）打造的多頁互動動畫投資研究網站，涵蓋 **股票、債券、期貨、選擇權** 與 **跨商品總經沙盒**，支援 **淺色／深色介面** 與 **台股紅漲綠跌／國際制綠漲紅跌** 即時切換。
 
 本專案已接入 **[Knowledge Atlas 統一靜態知識頁框架（`framework/v1`）](https://beexify.github.io/)**，與個人知識圖譜中央首頁及其他知識庫同源連動，共享深／淺色主題同步與最近學習紀錄（採用領域主色 `emerald`）。
 
@@ -12,7 +12,7 @@
 ## 收錄互動頁面
 
 - **首頁：四大資產風險報酬動態光譜** — https://beexify.github.io/investment-guide/
-- **主題 01：股票（訂單簿撮合、30 年複利雪球、EPS × 本益比雙擊）** — https://beexify.github.io/investment-guide/topics/stocks/
+- **主題 01：股票（五檔委託簿撮合、30 年複利雪球、EPS × 本益比雙擊）** — https://beexify.github.io/investment-guide/topics/stocks/
 - **主題 02：債券（票息現金流、利率蹺蹺板、2Y vs 20Y 存續期間、殖利率曲線）** — https://beexify.github.io/investment-guide/topics/bonds/
 - **主題 03：期貨（每日洗價資金流、保證金水位與斷頭模擬、正逆價差收斂）** — https://beexify.github.io/investment-guide/topics/futures/
 - **主題 04：選擇權（Black-Scholes 曲面、60 天時間價值融冰、四大 Greeks 儀表板）** — https://beexify.github.io/investment-guide/topics/options/
@@ -24,7 +24,7 @@
 
 ```text
 investment-guide/
-├── .nojekyll                      # 停用 Jekyll，確保靜態檔案與 _template 原樣發佈
+├── .nojekyll                      # 停用 Jekyll，確保靜態檔案與 _template 原樣發布
 ├── AGENTS.md                      # Knowledge Atlas 框架與三層元件規範
 ├── site.config.js                 # 橋接 shared/topics.js 產出 window.KA_SITE
 ├── README.md                      # 本說明與未來擴充指南

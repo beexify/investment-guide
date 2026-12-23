@@ -294,7 +294,7 @@
           spotLeg: 0,
           legs: [{ type: 'call', K: K, qty: -1 }],
           maxProfitLabel: '有限（最大為收取權利金）',
-          maxLossLabel: '理論無限（需繳保證金）'
+          maxLossLabel: '理論無限（須繳保證金）'
         };
       case 'sell_put':
         return {
@@ -309,7 +309,7 @@
           name: '掩護性買權 (Covered Call)',
           spotLeg: 1,
           legs: [{ type: 'call', K: K + step, qty: -1 }],
-          maxProfitLabel: '鎖定於上方履約價 + 權利金',
+          maxProfitLabel: '鎖定於（上方履約價 − 進場價）+ 權利金',
           maxLossLabel: '近似持有現貨（權利金提供小幅緩衝）'
         };
       case 'bull_call_spread':
@@ -331,7 +331,7 @@
             { type: 'call', K: K, qty: 1 },
             { type: 'put', K: K, qty: 1 }
           ],
-          maxProfitLabel: '雙向無限（大漲或大跌皆賺）',
+          maxProfitLabel: '上檔理論無限、下檔極高（標的跌至 0）',
           maxLossLabel: '有限（兩筆權利金總和）'
         };
       default:
@@ -513,7 +513,7 @@
     sideways: {
       id: 'sideways',
       name: '區間震盪 60 天',
-      subtitle: '多空拉鋸無明顯方向，股市 60 天收平（0%），期權買方承受時間價值耗損。',
+      subtitle: '多空拉鋸無明顯方向，股市 60 天收平（0%），選擇權買方承受時間價值耗損。',
       stockEnd: 0.0,
       yieldDelta: 0.1,
       ivStart: 0.24,
@@ -571,10 +571,11 @@
       var p = day / totalDays;
       var trend;
       if (meta.shockDip) {
-        // Sharp front-loaded crash peaking around day 32 then partial bounce to stockEnd
-        var dropShape = Math.sin(Math.min(1, p * 1.45) * Math.PI * 0.5);
-        var rebound = p > 0.55 ? (p - 0.55) * 0.16 : 0;
-        trend = -0.29 * dropShape + rebound;
+        // Sharp front-loaded crash peaking around day 33 then partial bounce to stockEnd
+        var dipDepth = meta.stockEnd - 0.05;
+        var dropShape = Math.sin(Math.min(1, p / 0.55) * Math.PI * 0.5);
+        var rebound = p > 0.55 ? ((p - 0.55) / 0.45) * (meta.stockEnd - dipDepth) : 0;
+        trend = dipDepth * dropShape + rebound;
       } else {
         trend = meta.stockEnd * p;
       }

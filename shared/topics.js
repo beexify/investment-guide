@@ -2,7 +2,7 @@
    投資工具互動研究室 — Single Source of Truth Topic Registry
    新增主題時只需：
    1. 複製 topics/_template/index.html 至 topics/<new-slug>/index.html
-   2. 於下方 topics 陣列新增一筆物件（設定 order 與 category），全站自動連動
+   2. 於下方 topics 陣列新增一筆物件（設定 status: 'live'、order、category 與 metrics 六維分數），全站自動連動
    ========================================================================== */
 (function (root) {
   'use strict';
@@ -13,7 +13,7 @@
     categories: [
       { id: 'all', label: '全部主題' },
       { id: 'core', label: '現貨與固定收益' },
-      { id: 'derivatives', label: '槓桿與衍生品' },
+      { id: 'derivatives', label: '槓桿與衍生性商品' },
       { id: 'lab', label: '跨商品實戰' }
     ],
     topics: [
@@ -26,8 +26,8 @@
         shortTitle: '股票',
         title: '股票（Stocks & ETF）',
         enTitle: 'Equities',
-        subtitle: '企業所有權、盤口撮合、複利雪球與估值天平',
-        summary: '從五檔訂單簿與 K 線生成動畫入門，實測 30 年複利與通膨對比，再拆解 EPS × 本益比雙擊效應。',
+        subtitle: '企業所有權、五檔委託簿撮合、複利雪球與估值天平',
+        summary: '從五檔委託簿與 K 線生成動畫入門，實測 30 年複利與通膨對比，再拆解 EPS × 本益比雙擊效應。',
         path: 'topics/stocks/index.html',
         examples: {
           tw: '台積電 (2330) / 元大台灣50 (0050)',
@@ -89,18 +89,18 @@
         title: '期貨（Futures）',
         enTitle: 'Futures',
         subtitle: '雙向交易、每日洗價結算、保證金槓桿與基差收斂',
-        summary: '透視結算所每日洗價現金流，模擬急殺閃崩時的維持率警示與斷頭強制平倉，並觀察期現貨結算收斂。',
+        summary: '透視結算所每日洗價現金流，模擬急殺閃崩時的風險指標警示與斷頭強制平倉，並觀察期現貨結算收斂。',
         path: 'topics/futures/index.html',
         examples: {
-          tw: '微台指 (TMF) / 小台 (MTX) / 大台 (TX)',
-          us: '微型標普500 (MES) / 那斯達克 (MNQ)'
+          tw: '微台指 (TMF) / 小台指 (MTX) / 大台指 (TX)',
+          us: '微型標普500 (MES) / 微型那斯達克 (MNQ)'
         },
         riskLevel: 5,
         returnLevel: 5,
         leverageLabel: '5x – 20x 高槓桿',
-        horizon: '短線交易／避險對沖',
+        horizon: '短線交易／避險',
         curveKind: 'leveraged',
-        tags: ['每日洗價', '維持率追繳', '正逆價差'],
+        tags: ['每日洗價', '追繳與斷頭', '正逆價差'],
         metrics: {
           returnPotential: 5,
           riskControl: 1,
@@ -123,8 +123,8 @@
         summary: '播放 60 天至結算日「時間價值融冰」動畫，切換買賣權與價差策略，並用 Black-Scholes 即時解讀四大 Greeks。',
         path: 'topics/options/index.html',
         examples: {
-          tw: '台指選擇權 (TXO，每點 NT$50)',
-          us: 'SPY / AAPL 選擇權 (100 股/口)'
+          tw: '台指選擇權（TXO，每點 NT$50）',
+          us: 'SPY / AAPL 選擇權（100 股/口）'
         },
         riskLevel: 4,
         returnLevel: 5,

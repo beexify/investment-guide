@@ -94,8 +94,8 @@
             <p class="section-desc">虛線為「到期日最終損益折線」，實線為「當下 T+0 理論損益曲線」。按下「播放時間流逝（60天 → 0天）」，親眼看見時間價值（Time Value）如何隨著逼近到期日而加速蒸發、使實線逐步塌陷貼合虛線！</p>
           </div>
           <div class="seg-group" id="opt-market-btns">
-            <button type="button" class="seg-btn active" data-m="us">美股選擇權 (100 股/口, K=100)</button>
-            <button type="button" class="seg-btn" data-m="txo">台指選擇權 TXO (NT$50/點, K=22,000)</button>
+            <button type="button" class="seg-btn active" data-m="us">美股選擇權（100 股/口，K=100）</button>
+            <button type="button" class="seg-btn" data-m="txo">台指選擇權 TXO（NT$50/點，K=22,000）</button>
           </div>
         </div>
 
@@ -157,7 +157,7 @@
             </div>
             <div class="metric-grid">
               <div class="metric-box">
-                <div class="metric-label">建倉淨成本／收入</div>
+                <div class="metric-label">進場淨成本／收入</div>
                 <div class="metric-value" id="om-entry">—</div>
                 <div class="metric-sub" id="om-entry-dir">—</div>
               </div>
@@ -212,7 +212,7 @@
           <article class="greek-card">
             <div class="greek-head">
               <span class="greek-sym">Theta (Θ / 日)</span>
-              <span class="num" id="g-theta-val" style="font-size:1.15rem; font-weight:700;">-$4.8</span>
+              <span class="num" id="g-theta-val" style="font-size:1.15rem; font-weight:700;">-US$4.13</span>
             </div>
             <div class="greek-bar-bg"><div class="greek-bar-fill" id="g-theta-bar" style="width:35%"></div></div>
             <p class="greek-desc" id="g-theta-desc">其他條件不變下，每過一天權利金自動流逝或賺取的時間價值。</p>
@@ -221,7 +221,7 @@
           <article class="greek-card">
             <div class="greek-head">
               <span class="greek-sym">Vega (ν / 1% IV)</span>
-              <span class="num" id="g-vega-val" style="font-size:1.15rem; font-weight:700;">+$13.8</span>
+              <span class="num" id="g-vega-val" style="font-size:1.15rem; font-weight:700;">+US$13.96</span>
             </div>
             <div class="greek-bar-bg"><div class="greek-bar-fill" id="g-vega-bar" style="width:45%"></div></div>
             <p class="greek-desc" id="g-vega-desc">隱含波動率（市場恐慌預期）每上升 1%，部位價值的變動量。</p>
@@ -257,7 +257,7 @@
               </tr>
               <tr>
                 <td><strong>資金要求</strong></td>
-                <td>僅需投入權利金總額（不須繳交保證金）</td>
+                <td>僅須投入權利金總額（不須繳交保證金）</td>
                 <td>須存入保證金，盤中大幅逆勢波動會面臨追繳風險</td>
               </tr>
               <tr>
@@ -272,7 +272,7 @@
               </tr>
               <tr>
                 <td><strong>風控關鍵提醒</strong></td>
-                <td>切忌重倉買遠價外「樂透單」，到期容易歸零</td>
+                <td>切忌重押部位買遠價外「樂透單」，到期容易歸零</td>
                 <td>嚴禁裸賣不設停損；可用「價差單 Spread」鎖住最大虧損</td>
               </tr>
             </tbody>
@@ -405,7 +405,7 @@
         dBar.style.width = Math.min(100, Math.abs(g.delta) * 100) + '%';
         dBar.style.background = g.delta >= 0 ? 'var(--up)' : 'var(--down)';
         document.getElementById('g-delta-desc').textContent =
-          '標的價格每漲 1 點/元，選擇權理論價格約變動 ' + (g.delta >= 0 ? '+' : '') + g.delta.toFixed(2) + '（相當於 ' + Math.round(g.delta * 100) + '% 口現貨方向性）。';
+          (strategyId === 'covered_call' ? '標的價格每漲 1 點/元，組合部位價值約變動 ' : '標的價格每漲 1 點/元，選擇權理論價格約變動 ') + (g.delta >= 0 ? '+' : '') + g.delta.toFixed(2) + '（相當於 ' + Math.round(g.delta * 100) + '% 口現貨方向性）。';
 
         document.getElementById('g-gamma-val').textContent = (g.gamma >= 0 ? '+' : '') + g.gamma.toFixed(4);
         var gammaScale = marketMode === 'txo' ? 40000 : 800;
@@ -581,9 +581,9 @@
         var res = evaluateCurrent(hoverS);
         var sTxt = marketMode === 'txo' ? prefs.fmtNum(Math.round(hoverS)) : hoverS.toFixed(1);
         tooltipEl.innerHTML =
-          '價格: ' + sTxt + '<br>' +
+          '價格：' + sTxt + '<br>' +
           'T+0: ' + prefs.fmtSignedMoney(res.currentPnl, g.cfg.currency) + '<br>' +
-          '到期: ' + prefs.fmtSignedMoney(res.expiryPnl, g.cfg.currency);
+          '到期：' + prefs.fmtSignedMoney(res.expiryPnl, g.cfg.currency);
         tooltipEl.style.left = Math.min(rect.width - 140, Math.max(12, mx + 12)) + 'px';
         tooltipEl.style.top = '14px';
         tooltipEl.classList.add('visible');

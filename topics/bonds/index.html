@@ -60,7 +60,7 @@
         <span class="ka-eyebrow">02 / FIXED INCOME &amp; DURATION</span>
         <h1>債券（Bonds）：票息、利率蹺蹺板與存續期間</h1>
         <p class="ka-lead" style="margin-bottom: 1.15rem;">
-          債券本質上是「你借錢給政府或企業，對方定期支付利息，到期歸還本金」。雖然持有至到期能鎖定殖利率，但在到期前的二級市場價格會與「市場利率」呈現劇烈的反向蹺蹺板關係。
+          債券本質上是「你借錢給政府或企業，對方定期支付利息，到期歸還本金」。雖然持有至到期能鎖定殖利率，但在到期前的次級市場價格會與「市場利率」呈現劇烈的反向蹺蹺板關係。
         </p>
         <div class="ka-meta-row" style="margin-bottom: 0;">
           <span class="ka-tag"><strong>台灣標的：</strong>元大美債20年 (00679B) / 國泰20年美債 (00687B)</span>
@@ -93,7 +93,7 @@
               <input type="range" id="b-coupon" min="1" max="8" step="0.5" value="4.5">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>債券到期年期 (Maturity)</span><span class="control-val" id="b-years-val">5 年 (10 期)</span></div>
+              <div class="control-label"><span>債券到期年期 (Maturity)</span><span class="control-val" id="b-years-val">5 年（10 期）</span></div>
               <input type="range" id="b-years" min="2" max="10" step="1" value="5">
             </div>
             <div class="metric-grid" style="grid-template-columns: 1fr 1fr;">
@@ -107,7 +107,7 @@
               </div>
             </div>
             <div class="callout">
-              <strong>到期保本前提：</strong>只要發債機構（如美國政府）不違約，無論期間市場價格如何上下波動，持有至到期日必定能拿回完整面額本金（100% Par Value）。
+              <strong>到期保本前提（限單一債券）：</strong>若持有單一債券（直債）至到期日且發債機構（如美國政府）不違約，無論期間市價如何波動，到期皆可按原計價幣別拿回完整面額本金（100% Par Value；債券 ETF 因無固定到期日且外幣債另有匯率風險，不適用到期保本）。
             </div>
           </div>
 
@@ -169,14 +169,14 @@
 
             <div class="metric-grid" style="grid-template-columns: 1fr 1fr; margin-top: 0;">
               <div class="metric-box">
-                <div class="metric-label">2 年短債價格 (面額 100)</div>
+                <div class="metric-label">2 年短債價格（面額 100）</div>
                 <div class="metric-value" id="m-p2">100.00</div>
                 <div class="metric-sub" id="m-d2">修正存續期間 1.9 年</div>
               </div>
               <div class="metric-box">
-                <div class="metric-label">20 年長債價格 (面額 100)</div>
+                <div class="metric-label">20 年長債價格（面額 100）</div>
                 <div class="metric-value" id="m-p20">100.00</div>
-                <div class="metric-sub" id="m-d20">修正存續期間 13.6 年</div>
+                <div class="metric-sub" id="m-d20">修正存續期間 13.7 年</div>
               </div>
             </div>
           </div>
@@ -229,10 +229,10 @@
             <span class="topic-badge" id="yc-tag">Normal Yield Curve</span>
             <h3 id="yc-title" style="margin-top: 8px;">正常擴張（正斜率）</h3>
             <p id="yc-desc" style="font-size: 0.92rem;">
-              借款時間越長，投資人要求的通膨與時間風險補償越高，因此 10 年期與 30 年期殖利率明顯高於 3 個月與 2 年期，反映經濟溫和擴張、銀行放貸意願健康。
+              借款時間越長，投資人要求的通膨與時間風險補償越高，因此 10 年期與 30 年期殖利率明顯高於短端利率，反映經濟溫和擴張、銀行放貸利潤健康。
             </p>
             <div class="callout" id="yc-action">
-              <strong>債市觀察重點：</strong>此階段短債領取穩定票息、股市通常表現良好，長天期公債主要扮演投資組合穩定器。
+              <strong>債市觀察重點：</strong>長天期債券提供較高票息與長期資本利得緩衝，適合與股票進行均衡配置。
             </div>
           </div>
         </div>
@@ -260,7 +260,7 @@
             <span class="rating-pill">A – BBB ・ 投資等級債</span>
             <h3>大型龍頭企業公司債 (IG)</h3>
             <p style="font-size: 0.9rem;">如蘋果、微軟、金融巨頭發行的債券。殖利率通常比公債高出 0.8%–1.8%，兼顧穩定現金流與可控信用風險。</p>
-            <div class="muted-text num" style="font-size: 0.8rem;">違約率：低｜利差：+80 ~ +180 bps</div>
+            <div class="muted-text num" style="font-size: 0.8rem;">違約率：低｜利差：+80 – +180 bps</div>
           </article>
           <article class="rating-card">
             <span class="rating-pill">BB 以下 ・ 非投資等級債</span>
@@ -304,7 +304,7 @@
         var periods = yrs * 2;
         var perCoupon = (1000 * (cRate / 100)) / 2;
         document.getElementById('b-coupon-val').textContent = cRate.toFixed(1) + '%';
-        document.getElementById('b-years-val').textContent = yrs + ' 年 (' + periods + ' 期)';
+        document.getElementById('b-years-val').textContent = yrs + ' 年（' + periods + ' 期）';
         document.getElementById('cf-per-coupon').textContent = 'US$' + perCoupon.toFixed(2);
         var paidPeriods = Math.floor(cfProgress * periods);
         document.getElementById('cf-acc-cash').textContent = 'US$' + (paidPeriods * perCoupon).toFixed(2);
@@ -384,7 +384,7 @@
             ctx.fillStyle = pal.accent;
             ctx.font = '700 11px "JetBrains Mono", monospace';
             ctx.textAlign = 'right';
-            ctx.fillText('本金 +$1,000 + 末期息', cx + barW / 2, baseY - prinH - couponH - 8);
+            ctx.fillText('本金 +US$1,000 + 末期息', cx + barW / 2, baseY - prinH - couponH - 8);
           }
         }
 
@@ -447,8 +447,8 @@
         p20El.className = 'metric-value ' + (b20.price >= 100 ? 'up-text' : 'down-text');
         document.getElementById('m-d20').textContent = '修正存續期間 ' + b20.modifiedDuration.toFixed(1) + ' 年 (' + prefs.fmtPct(b20.price - 100, 1) + ')';
 
-        // Seesaw tilt: higher market yield => left side heavier (negative angle counter-clockwise tilts left down)
-        var angle = Math.max(-16, Math.min(16, -(mYield - 4.0) * 4.5));
+        // Seesaw tilt: higher market yield => left side (yield) rises, right side (bond price) falls (positive angle = clockwise)
+        var angle = Math.max(-16, Math.min(16, (mYield - 4.0) * 4.5));
         seesawBeam.setAttribute('transform', 'rotate(' + angle.toFixed(2) + ' 160 115)');
         svgYieldTxt.textContent = mYield.toFixed(1) + '%';
         svgPriceTxt.textContent = b20.price.toFixed(1);
@@ -573,7 +573,7 @@
           title: '升息末端（曲線平坦化）',
           desc: '央行多次升息推高了 3 個月與 2 年期短端利率，但市場對未來景氣成長轉趨保守，長端利率不再上衝，整條曲線趨近水平。',
           action: '債市觀察重點：短天期公債或貨幣市場工具殖利率極具吸引力，同時開始留意鎖定中長天期高息的時機。',
-          rates: [4.85, 4.75, 4.65, 4.58, 4.60, 4.70]
+          rates: [4.55, 4.58, 4.60, 4.62, 4.65, 4.70]
         },
         inverted: {
           tag: 'Inverted Yield Curve',

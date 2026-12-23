@@ -202,7 +202,7 @@
                 <div>
                   <span class="topic-badge" id="pv-badge">Equities</span>
                   <h2 id="pv-title" style="margin-top: 6px; margin-bottom: 2px;">股票（Stocks &amp; ETF）</h2>
-                  <p class="preview-sub" id="pv-sub">企業所有權、盤口撮合、複利雪球與估值天平</p>
+                  <p class="preview-sub" id="pv-sub">企業所有權、五檔委託簿撮合、複利雪球與估值天平</p>
                 </div>
               </div>
 
@@ -224,11 +224,11 @@
                   <strong id="pv-horizon">中長期（3–30 年）</strong>
                 </div>
                 <div class="trait-item">
-                  <span>台股代表標的</span>
+                  <span>台灣標的</span>
                   <strong id="pv-tw">台積電 (2330) / 0050</strong>
                 </div>
                 <div class="trait-item">
-                  <span>美股代表標的</span>
+                  <span>美國標的</span>
                   <strong id="pv-us">AAPL / S&amp;P 500 (SPY)</strong>
                 </div>
               </div>
@@ -285,7 +285,7 @@
           <a class="path-step" href="./topics/futures/index.html">
             <span class="path-num">STEP 03</span>
             <span class="path-name">期貨（Futures）</span>
-            <p class="path-note">認識每日洗價制度、高槓桿保證金維持率與斷頭風險邊界。</p>
+            <p class="path-note">認識每日洗價制度、高槓桿保證金風險指標與斷頭風險邊界。</p>
           </a>
           <a class="path-step" href="./topics/options/index.html">
             <span class="path-num">STEP 04</span>
@@ -308,12 +308,12 @@
           <div>
             <span class="section-step">EXTENSIBLE ARCHITECTURE</span>
             <h2>未來擴充主題預告區</h2>
-            <p class="section-desc">網站採用資料驅動的模組化架構，未來新增主題時不需改動導覽與比較邏輯，即可無縫加入全站。</p>
+            <p class="section-desc">網站採用資料驅動的模組化架構，未來新增主題時不須改動導覽與比較邏輯，即可無縫加入全站。</p>
           </div>
         </div>
 
         <div class="roadmap-note">
-          <strong>擴充機制說明：</strong> 只要複製 <code>topics/_template/index.html</code> 建立新分頁，並在 <code>shared/topics.js</code> 註冊新主題（將 <code>status</code> 設為 <code>live</code>），首頁地圖、頂部導覽、上下頁切換與跨商品比較雷達圖都會自動更新。
+          <strong>擴充機制說明：</strong> 只要複製 <code>topics/_template/index.html</code> 建立新分頁，並在 <code>shared/topics.js</code> 註冊新主題（將 <code>status</code> 設為 <code>live</code> 並填寫 <code>metrics</code> 六維分數），首頁地圖、頂部導覽、上下頁切換與跨商品比較雷達圖都會自動更新。
         </div>
 
         <div class="topic-grid" id="planned-topic-grid"></div>
@@ -363,7 +363,7 @@
             base:  { dx: 0,     dy: 0,     tag: '基準',     val: '1x 現貨隨企業成長' },
             hike:  { dx: 0.03,  dy: 0.12,  tag: '-8.0%',   val: '高估值面臨折現壓縮', sentiment: 'down' },
             bull:  { dx: 0.01,  dy: -0.12, tag: '+15.0%',  val: '順勢享有完整漲幅', sentiment: 'up' },
-            crash: { dx: 0.04,  dy: 0.18,  tag: '-20.0%',  val: '帳面回撤但無追繳斷頭', sentiment: 'down' }
+            crash: { dx: 0.04,  dy: 0.18,  tag: '-20.0%',  val: '帳面回檔但無追繳斷頭', sentiment: 'down' }
           }
         },
         {
@@ -391,7 +391,7 @@
           curveTitle: '高槓桿線性斜率（5x–20x 放大盈虧）',
           reactions: {
             base:  { dx: 0,     dy: 0,     tag: '基準',     val: '每日洗價＋保證金制度' },
-            hike:  { dx: 0.01,  dy: 0.22,  tag: '-40%',    val: '5x 槓桿多單逼近維持率', sentiment: 'down' },
+            hike:  { dx: 0.01,  dy: 0.22,  tag: '-40%',    val: '5x 槓桿多單跌破維持線觸發追繳', sentiment: 'down' },
             bull:  { dx: 0.01,  dy: -0.08, tag: '+75%',    val: '保證金報酬率倍數放大', sentiment: 'up' },
             crash: { dx: 0.02,  dy: 0.44,  tag: '斷頭平倉', val: '劇烈跌勢觸發強制砍倉', sentiment: 'down' }
           }
