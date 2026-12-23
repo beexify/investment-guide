@@ -85,7 +85,7 @@
             '</span>' +
             '<span>行情漲跌配色（即時連動全頁圖表與報價）：</span>' +
           '</div>' +
-          '<div class="ka-segmented" role="group" aria-label="選擇台股或國際盤配色">' +
+          '<div class="ka-segmented" role="group" aria-label="選擇台股制或國際制配色">' +
             '<button type="button" class="ka-segmented__btn" id="btn-market-tw" data-market-opt="tw">台股制（紅漲綠跌）</button>' +
             '<button type="button" class="ka-segmented__btn" id="btn-market-us" data-market-opt="us">國際制（綠漲紅跌）</button>' +
           '</div>' +

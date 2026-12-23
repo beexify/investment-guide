@@ -144,7 +144,7 @@
     var statusLabel = '安全水位';
     if (equity <= liquidationThreshold) {
       status = 'liquidated';
-      statusLabel = '觸發強制砍倉（斷頭）';
+      statusLabel = '觸發強制平倉（斷頭）';
     } else if (equity < totalMaint) {
       status = 'margin_call';
       statusLabel = '低於維持保證金（發出追繳通知）';
@@ -492,7 +492,7 @@
     rate_hike: {
       id: 'rate_hike',
       name: '央行暴力升息',
-      subtitle: '通膨重燃引發利率急升 +2.0%，估值收縮使股市回檔 -12%，長債同步承壓。',
+      subtitle: '通膨重燃引發利率急升 2.0 個百分點，估值收縮使股市回檔 -12%，長債同步承壓。',
       stockEnd: -0.12,
       yieldDelta: 2.0,
       ivStart: 0.20,
@@ -502,7 +502,7 @@
     crash: {
       id: 'crash',
       name: '黑天鵝閃崩事件',
-      subtitle: '突發系統性衝擊導致股市急跌 -25%，隱含波動率翻倍，資金湧入美債避險降息 -1.0%。',
+      subtitle: '突發系統性衝擊導致股市急跌 -25%，隱含波動率翻倍，資金湧入美債避險並壓低殖利率 1.0 個百分點。',
       stockEnd: -0.25,
       yieldDelta: -1.0,
       ivStart: 0.20,
@@ -523,7 +523,7 @@
     recession_cut: {
       id: 'recession_cut',
       name: '景氣衰退啟動降息',
-      subtitle: '經濟降溫使股市溫和下跌 -10%，央行大幅降息 -1.5% 推升長天期債券價格。',
+      subtitle: '經濟降溫使股市溫和下跌 -10%，央行大幅降息 1.5 個百分點，推升長天期債券價格。',
       stockEnd: -0.10,
       yieldDelta: -1.5,
       ivStart: 0.22,

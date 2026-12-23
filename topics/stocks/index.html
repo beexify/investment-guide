@@ -164,7 +164,7 @@
           <div>
             <span class="section-step">02 / 核心引擎：時間的力量</span>
             <h2>複利雪球與股利再投入（DRIP）模擬器</h2>
-            <p class="section-desc">比較「股利再投入（指數型成長）」、「只領股利不投入（線性消耗複利）」與「把現金放銀行被通膨侵蝕」三條軌跡在 10–30 年後的驚人差距。</p>
+            <p class="section-desc">比較「股利再投入（指數型成長）」、「只領股利不投入（錯失股利複利）」與「把現金放銀行被通膨侵蝕」三條軌跡在 10–30 年後的驚人差距。</p>
           </div>
           <div class="seg-group" id="comp-presets">
             <button type="button" class="seg-btn active" data-preset="0050">台股 0050 情境（8% / 殖利率 3.5%）</button>
@@ -184,7 +184,7 @@
               <input type="range" id="c-monthly" min="0" max="60000" step="1000" value="15000">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>總年化報酬率（含股息）</span><span class="control-val" id="c-rate-val">8.0%</span></div>
+              <div class="control-label"><span>總年化報酬率（含股利）</span><span class="control-val" id="c-rate-val">8.0%</span></div>
               <input type="range" id="c-rate" min="0" max="15" step="0.5" value="8">
             </div>
             <div class="control-group">
@@ -208,7 +208,7 @@
             <div class="stage-header">
               <h3 class="stage-title">資產成長曲線比較（點擊播放觀看雪球滾動）</h3>
               <div class="legend-inline">
-                <span class="legend-item"><span class="legend-dot" style="background: var(--accent)"></span>股利再投入 (DRIP)</span>
+                <span class="legend-item"><span class="legend-dot" style="background: var(--accent)"></span>股利再投入（DRIP）</span>
                 <span class="legend-item"><span class="legend-dot" style="background: var(--gold)"></span>領息不投入</span>
                 <span class="legend-item"><span class="legend-dot" style="background: var(--muted)"></span>累積投入本金</span>
                 <span class="legend-item"><span class="legend-dot" style="background: var(--down)"></span>純現金通膨後購買力</span>
@@ -249,7 +249,7 @@
           <div>
             <span class="section-step">03 / 進階估值：戴維斯雙擊與雙殺</span>
             <h2>EPS × 本益比（P/E）估值天平</h2>
-            <p class="section-desc">股價 ＝ 每股盈餘 (EPS) × 本益比 (P/E)。當企業獲利成長同時市場情緒上修本益比，會出現「戴維斯雙擊」暴漲；反之若獲利下滑且估值下修，則是「戴維斯雙殺」。</p>
+            <p class="section-desc">股價 ＝ 每股盈餘（EPS）× 本益比（P/E）。當企業獲利成長同時市場情緒上修本益比，會出現「戴維斯雙擊」暴漲；反之若獲利下滑且估值下修，則是「戴維斯雙殺」。</p>
           </div>
           <div class="seg-group" id="val-presets">
             <button type="button" class="seg-btn active" data-val="double-win">戴維斯雙擊（成長 + 估值擴張）</button>
@@ -261,7 +261,7 @@
         <div class="split-layout">
           <div class="panel">
             <div class="control-group">
-              <div class="control-label"><span>目前每股盈餘 (EPS)</span><span class="control-val" id="v-eps-val">10.0 元</span></div>
+              <div class="control-label"><span>目前每股盈餘（EPS）</span><span class="control-val" id="v-eps-val">10.0 元</span></div>
               <input type="range" id="v-eps" min="2" max="40" step="1" value="10">
             </div>
             <div class="control-group">
@@ -269,11 +269,11 @@
               <input type="range" id="v-growth" min="-20" max="35" step="1" value="18">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>目前市場本益比 (P/E)</span><span class="control-val" id="v-pe1-val">15 倍</span></div>
+              <div class="control-label"><span>目前市場本益比（P/E）</span><span class="control-val" id="v-pe1-val">15 倍</span></div>
               <input type="range" id="v-pe1" min="8" max="45" step="1" value="15">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>3 年後預期本益比 (P/E)</span><span class="control-val" id="v-pe2-val">24 倍</span></div>
+              <div class="control-label"><span>3 年後預期本益比（P/E）</span><span class="control-val" id="v-pe2-val">24 倍</span></div>
               <input type="range" id="v-pe2" min="8" max="45" step="1" value="24">
             </div>
             <div class="callout" id="v-verdict-box">
@@ -804,7 +804,7 @@
         document.getElementById('m-drip').textContent = prefs.fmtMoney(curDrip);
         document.getElementById('m-drip-gain').textContent = '淨複利獲利 ' + prefs.fmtSignedMoney(curDrip - curContrib);
         document.getElementById('m-nodrip').textContent = prefs.fmtMoney(curNoDrip);
-        document.getElementById('m-drip-bonus').textContent = '少再投入少賺 ' + prefs.fmtMoney(Math.max(0, curDrip - curNoDrip));
+        document.getElementById('m-drip-bonus').textContent = '未再投入少賺 ' + prefs.fmtMoney(Math.max(0, curDrip - curNoDrip));
         document.getElementById('m-cash').textContent = prefs.fmtMoney(curCash);
       }
 

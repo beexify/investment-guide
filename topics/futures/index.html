@@ -46,13 +46,13 @@
     <section class="ka-hero">
       <div class="ka-container">
         <span class="ka-eyebrow">03 / FUTURES &amp; LEVERAGE</span>
-        <h1>期貨（Futures）：每日洗價、保證金與基差收斂</h1>
+        <h1>期貨（Futures）：每日洗價、保證金與正逆價差收斂</h1>
         <p class="ka-lead" style="margin-bottom: 1.15rem;">
-          期貨是一種約定「在未來特定日期，以約定價格買賣標的物」的標準化合約。只需存入約 5%–15% 的保證金即可操作整口合約價值，兼具多空雙向與避險功能，但也伴隨逐日結算的追繳與斷頭風險。
+          期貨是一種約定「在未來特定日期，以約定價格買賣標的物」的標準化合約。只需存入約 5%–20% 的保證金即可操作整口合約價值，兼具多空雙向與避險功能，但也伴隨逐日結算的追繳與斷頭風險。
         </p>
         <div class="ka-meta-row" style="margin-bottom: 0;">
           <span class="ka-tag"><strong>台灣標的：</strong>微台指 (TMF) / 小台指 (MTX) / 大台指 (TX)</span>
-          <span class="ka-tag"><strong>美國標的：</strong>微型標普 (MES) / 微型那指 (MNQ)</span>
+          <span class="ka-tag"><strong>美國標的：</strong>微型標普500 (MES) / 微型那斯達克 (MNQ)</span>
           <span class="ka-tag"><strong>核心機制：</strong>高槓桿 × 每日洗價 × 到期結算</span>
         </div>
       </div>
@@ -66,7 +66,7 @@
           <div>
             <span class="section-step">01 / 動態入門：零和遊戲的資金輸送帶</span>
             <h2>避險者 × 投機者 × 結算所「每日洗價」動畫</h2>
-            <p class="section-desc">期貨並非等到到期才算總帳！每個交易日收盤，期貨結算所（Clearinghouse）都會依結算價進行「每日洗價（Mark-to-Market）」，即時把輸家的保證金轉給贏家，確保沒有違約風險。</p>
+            <p class="section-desc">期貨並非等到到期才算總帳！每個交易日收盤，期貨結算所（Clearinghouse）都會依結算價執行「每日洗價（Mark-to-Market）」，即時把輸家的保證金轉給贏家，大幅降低交易對手違約風險。</p>
           </div>
           <div class="btn-row">
             <button type="button" class="btn btn-primary" id="mtm-auto-btn">暫停自動洗價</button>
@@ -180,7 +180,7 @@
                     <div class="metric-value gold-text" id="fm-call-price">—</div>
                   </div>
                   <div class="metric-box">
-                    <div class="metric-label">強制斷頭價（25% 砍倉線）</div>
+                    <div class="metric-label">強制平倉價（25% 斷頭線）</div>
                     <div class="metric-value down-text" id="fm-liq-price">—</div>
                   </div>
                 </div>
@@ -196,9 +196,9 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-step">03 / 進階結構：基差與結算日</span>
+            <span class="section-step">03 / 進階結構：價差、基差與結算日</span>
             <h2>正價差／逆價差與到期收斂動畫</h2>
-            <p class="section-desc">期貨價格與現貨指數之間的落差稱為「基差（期貨 − 現貨）」。無論期初溢價或折價多少，當時間走到每月結算日（T=0），兩者價格必定收斂歸零。</p>
+            <p class="section-desc">期貨價格與現貨指數之間的落差稱為「期現貨價差（期貨 − 現貨）」（註：傳統定義的「基差 Basis」為「現貨 − 期貨」，與價差符號相反）。無論期初溢價或折價多少，當時間走到每月結算日（T=0），兩者價差都會收斂歸零。</p>
           </div>
           <div class="btn-row">
             <div class="seg-group" id="basis-mode-btns">
@@ -215,7 +215,7 @@
             <div class="legend-inline">
               <span class="legend-item"><span class="legend-dot" style="background: var(--accent)"></span>現貨指數（大盤）</span>
               <span class="legend-item"><span class="legend-dot" style="background: var(--gold)"></span>期貨合約價格</span>
-              <span class="num" id="basis-gap-readout" style="font-weight:700;">當前基差：+0 點</span>
+              <span class="num" id="basis-gap-readout" style="font-weight:700;">目前價差：+0 點</span>
             </div>
           </div>
           <div class="canvas-wrap">
@@ -274,7 +274,7 @@
           mtmState.particles.push({ t: -i * 0.08, dir: mtmState.flowDir, amount: Math.abs(cash) });
         }
 
-        var dirTxt = pts >= 0 ? ('上漲 +' + pts + ' 點 → 空方帳戶撥款 NT$' + Math.abs(cash) + ' 給多方') : ('下跌 ' + pts + ' 點 → 多方帳戶撥款 NT$' + Math.abs(cash) + ' 給空方');
+        var dirTxt = pts >= 0 ? ('上漲 +' + pts + ' 點 → 空方帳戶撥款 ' + prefs.fmtMoney(Math.abs(cash)) + ' 給多方') : ('下跌 ' + pts + ' 點 → 多方帳戶撥款 ' + prefs.fmtMoney(Math.abs(cash)) + ' 給空方');
         mtmStatus.textContent = '第 ' + mtmState.day + ' 日結算：' + dirTxt;
       }
 
@@ -356,7 +356,7 @@
         ctx.textAlign = 'center';
         ctx.fillText('期貨結算所', midX, cy - 8);
         ctx.font = '11px "Noto Sans TC", sans-serif';
-        ctx.fillText('每日零違約清算中心', midX, cy + 14);
+        ctx.fillText('每日履約保證清算中心', midX, cy + 14);
 
         drawAccountBox(rightX, '空方帳戶 (Short)', '避險賣方／對作方', mtmState.shortEquity, pal.down);
       }
@@ -692,7 +692,7 @@
 
         var curGap = Math.round(futPts[limit].gap);
         document.getElementById('basis-gap-readout').textContent =
-          'T-' + (30 - limit) + ' 當前基差：' + (curGap > 0 ? '+' : '') + curGap + ' 點';
+          'T-' + (30 - limit) + ' 目前價差：' + (curGap > 0 ? '+' : '') + curGap + ' 點';
       }
 
       document.getElementById('basis-mode-btns').addEventListener('click', function (ev) {

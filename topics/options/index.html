@@ -91,7 +91,7 @@
           <div>
             <span class="section-step">01 / 動態損益圖與時間價值融冰</span>
             <h2>策略損益曲線 × Black-Scholes 時間價值動畫</h2>
-            <p class="section-desc">虛線為「到期日最終損益折線」，實線為「當下 T+0 理論損益曲線」。按下「播放時間流逝（60天 → 0天）」，親眼看見時間價值（Time Value）如何隨著逼近到期日而加速蒸發、使實線逐步塌陷貼合虛線！</p>
+            <p class="section-desc">虛線為「到期日最終損益折線」，實線為「當下 T+0 理論損益曲線」。按下「播放時間流逝（60 天 → 0 天）」，親眼看見時間價值（Time Value）如何隨著逼近到期日而加速蒸發、使實線逐步塌陷貼合虛線！</p>
           </div>
           <div class="seg-group" id="opt-market-btns">
             <button type="button" class="seg-btn active" data-m="us">美股選擇權（100 股/口，K=100）</button>
@@ -120,8 +120,8 @@
               <input type="range" id="o-k" min="80" max="120" step="1" value="100">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>距離到期天數 (DTE)</span><span class="control-val" id="o-dte-val">45 天</span></div>
-              <input type="range" id="o-dte" min="0" max="60" step="1" value="45">
+              <div class="control-label"><span>距離到期天數 (DTE)</span><span class="control-val" id="o-dte-val">60 天</span></div>
+              <input type="range" id="o-dte" min="0" max="60" step="1" value="60">
             </div>
             <div class="control-group">
               <div class="control-label"><span>隱含波動率 (IV)</span><span class="control-val" id="o-iv-val">24%</span></div>
@@ -129,7 +129,7 @@
             </div>
 
             <div class="btn-row" style="margin-top: 14px;">
-              <button type="button" class="btn btn-primary" id="o-decay-btn">播放時間流逝（60天 → 0天）</button>
+              <button type="button" class="btn btn-primary" id="o-decay-btn">播放時間流逝（60 天 → 0 天）</button>
               <button type="button" class="btn" id="o-reset-btn">重設參數</button>
             </div>
 
@@ -203,28 +203,28 @@
           <article class="greek-card">
             <div class="greek-head">
               <span class="greek-sym">Gamma (Γ)</span>
-              <span class="num" id="g-gamma-val" style="font-size:1.15rem; font-weight:700;">+0.042</span>
+              <span class="num" id="g-gamma-val" style="font-size:1.15rem; font-weight:700;">+0.0408</span>
             </div>
-            <div class="greek-bar-bg"><div class="greek-bar-fill" id="g-gamma-bar" style="width:42%"></div></div>
+            <div class="greek-bar-bg"><div class="greek-bar-fill" id="g-gamma-bar" style="width:33%"></div></div>
             <p class="greek-desc" id="g-gamma-desc">衡量 Delta 加速變化的速率。越接近價平與到期日，Gamma 越劇烈。</p>
           </article>
 
           <article class="greek-card">
             <div class="greek-head">
               <span class="greek-sym">Theta (Θ / 日)</span>
-              <span class="num" id="g-theta-val" style="font-size:1.15rem; font-weight:700;">-US$4.13</span>
+              <span class="num" id="g-theta-val" style="font-size:1.15rem; font-weight:700;">-US$3.63</span>
             </div>
-            <div class="greek-bar-bg"><div class="greek-bar-fill" id="g-theta-bar" style="width:35%"></div></div>
+            <div class="greek-bar-bg"><div class="greek-bar-fill" id="g-theta-bar" style="width:11%"></div></div>
             <p class="greek-desc" id="g-theta-desc">其他條件不變下，每過一天權利金自動流逝或賺取的時間價值。</p>
           </article>
 
           <article class="greek-card">
             <div class="greek-head">
               <span class="greek-sym">Vega (ν / 1% IV)</span>
-              <span class="num" id="g-vega-val" style="font-size:1.15rem; font-weight:700;">+US$13.96</span>
+              <span class="num" id="g-vega-val" style="font-size:1.15rem; font-weight:700;">+US$16.10</span>
             </div>
-            <div class="greek-bar-bg"><div class="greek-bar-fill" id="g-vega-bar" style="width:45%"></div></div>
-            <p class="greek-desc" id="g-vega-desc">隱含波動率（市場恐慌預期）每上升 1%，部位價值的變動量。</p>
+            <div class="greek-bar-bg"><div class="greek-bar-fill" id="g-vega-bar" style="width:26%"></div></div>
+            <p class="greek-desc" id="g-vega-desc">隱含波動率（市場恐慌預期）每上升 1 個百分點，部位價值的變動量。</p>
           </article>
         </div>
       </div>
@@ -268,7 +268,7 @@
               <tr>
                 <td><strong>隱含波動率 (Vega)</strong></td>
                 <td>偏好買在低波動率、等待大行情爆發</td>
-                <td>偏好賣在高恐慌（高 IV），事件落地後 IV 回落獲利</td>
+                <td>偏好賣在高恐慌（高 IV），事件揭曉後 IV 回落獲利</td>
               </tr>
               <tr>
                 <td><strong>風控關鍵提醒</strong></td>
@@ -314,7 +314,7 @@
           return {
             currency: 'TWD',
             multiplier: 50,
-            entryT: 45 / 365,
+            entryT: 60 / 365,
             entrySigma: 0.18,
             baseK: 22000,
             sMin: 19600, sMax: 24400, sStep: 50,
@@ -324,7 +324,7 @@
         return {
           currency: 'USD',
           multiplier: 100,
-          entryT: 45 / 365,
+          entryT: 60 / 365,
           entrySigma: 0.24,
           baseK: 100,
           sMin: 70, sMax: 130, sStep: 0.5,
@@ -339,7 +339,7 @@
         if (resetValues) {
           sSlider.value = cfg.baseK;
           kSlider.value = cfg.baseK;
-          dteSlider.value = 45;
+          dteSlider.value = 60;
           ivSlider.value = marketMode === 'txo' ? 18 : 24;
         }
       }
@@ -405,7 +405,7 @@
         dBar.style.width = Math.min(100, Math.abs(g.delta) * 100) + '%';
         dBar.style.background = g.delta >= 0 ? 'var(--up)' : 'var(--down)';
         document.getElementById('g-delta-desc').textContent =
-          (strategyId === 'covered_call' ? '標的價格每漲 1 點/元，組合部位價值約變動 ' : '標的價格每漲 1 點/元，選擇權理論價格約變動 ') + (g.delta >= 0 ? '+' : '') + g.delta.toFixed(2) + '（相當於 ' + Math.round(g.delta * 100) + '% 口現貨方向性）。';
+          (strategyId === 'covered_call' ? '標的價格每漲 1 點/元，組合部位價值約變動 ' : '標的價格每漲 1 點/元，選擇權理論價格約變動 ') + (g.delta >= 0 ? '+' : '') + g.delta.toFixed(2) + '（相當於 ' + Math.round(g.delta * 100) + '% 標的現貨方向曝險）。';
 
         document.getElementById('g-gamma-val').textContent = (g.gamma >= 0 ? '+' : '') + g.gamma.toFixed(4);
         var gammaScale = marketMode === 'txo' ? 40000 : 800;

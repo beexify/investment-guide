@@ -88,7 +88,7 @@
         shortTitle: '期貨',
         title: '期貨（Futures）',
         enTitle: 'Futures',
-        subtitle: '雙向交易、每日洗價結算、保證金槓桿與基差收斂',
+        subtitle: '雙向交易、每日洗價結算、保證金槓桿與正逆價差收斂',
         summary: '透視結算所每日洗價現金流，模擬急殺閃崩時的風險指標警示與斷頭強制平倉，並觀察期現貨結算收斂。',
         path: 'topics/futures/index.html',
         examples: {
@@ -219,7 +219,7 @@
         category: 'core',
         status: 'planned',
         shortTitle: '黃金原物料',
-        title: '黃金與大宗商品',
+        title: '黃金與原物料',
         enTitle: 'Commodities',
         subtitle: '實質利率與金價關係、通膨避險與原油供需循環',
         summary: '未來擴充預告：觀察實質殖利率變動如何牽動黃金與能源價格走勢。',

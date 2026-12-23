@@ -99,7 +99,7 @@
         <span class="ka-eyebrow">05 / CROSS-ASSET LAB &amp; MACRO SANDBOX</span>
         <h1>跨商品比較與總經事件實戰沙盒</h1>
         <p class="ka-lead">
-          投資沒有單一「最強的工具」，只有「最適合當前市場環境與個人風控的工具」。在這裡你可以同時疊加四類資產的結構特徵，並讓它們在五大總經事件中展開 60 天資金賽跑。
+          投資沒有單一「最強的工具」，只有「最適合目前市場環境與個人風控的工具」。在這裡你可以同時疊加四類資產的結構特徵，並讓它們在五大總經事件中展開 60 天資金賽跑。
         </p>
       </div>
     </section>
@@ -112,7 +112,7 @@
           <div>
             <span class="section-step">01 / 結構全景比較</span>
             <h2>六維度互動雷達圖與特性對照表</h2>
-            <p class="section-desc">勾選任意投資工具進行疊加對比（資料自動讀取自全站主題註冊表 <code>shared/topics.js</code>，未來擴充的新主題也會自動出現於此）。</p>
+            <p class="section-desc">勾選任意投資工具疊加對比（資料自動讀取自全站主題註冊表 <code>shared/topics.js</code>，未來擴充的新主題也會自動出現於此）。</p>
           </div>
         </div>
 
@@ -164,11 +164,11 @@
         </div>
 
         <div class="seg-group" id="sb-scene-btns" style="margin-bottom: 16px;">
-          <button type="button" class="seg-btn active" data-sc="bull">1. 溫和長多牛市 (+18%)</button>
-          <button type="button" class="seg-btn" data-sc="rate_hike">2. 央行暴力升息 (+2.0%)</button>
-          <button type="button" class="seg-btn" data-sc="crash">3. 黑天鵝閃崩 (-25%)</button>
-          <button type="button" class="seg-btn" data-sc="sideways">4. 區間震盪 60 天 (0%)</button>
-          <button type="button" class="seg-btn" data-sc="recession_cut">5. 景氣衰退啟動降息 (-1.5%)</button>
+          <button type="button" class="seg-btn active" data-sc="bull">1. 溫和長多牛市（股市 +18%）</button>
+          <button type="button" class="seg-btn" data-sc="rate_hike">2. 央行暴力升息（利率 +2.0%）</button>
+          <button type="button" class="seg-btn" data-sc="crash">3. 黑天鵝閃崩（股市 -25%）</button>
+          <button type="button" class="seg-btn" data-sc="sideways">4. 區間震盪 60 天（股市 0%）</button>
+          <button type="button" class="seg-btn" data-sc="recession_cut">5. 景氣衰退啟動降息（利率 -1.5%）</button>
         </div>
 
         <div class="stage-panel">
@@ -281,7 +281,7 @@
 
         var tbody = document.getElementById('radar-table-body');
         tbody.innerHTML = radarTopics.map(function (t) {
-          var tdSafe = t.metrics.timeDecaySafety >= 4 ? '無時間耗損' : '隨到期耗損';
+          var tdSafe = t.metrics.timeDecaySafety >= 5 ? '無時間耗損' : (t.metrics.timeDecaySafety >= 4 ? '無 Theta（須到期轉倉）' : '隨到期耗損');
           var liq = t.id === 'futures' ? '有（追繳與斷頭）' : (t.id === 'options' ? '買方無／賣方有' : '無強制平倉');
           return (
             '<tr>' +
@@ -420,7 +420,7 @@
         var series = currentSim.series;
         var tracks = [
           { key: 'stocks', name: '1x 現貨股票', color: pal.accent, data: series.stocks },
-          { key: 'bonds', name: '20Y 長天期公債', color: '#3D7A9E', data: series.bonds },
+          { key: 'bonds', name: '20Y 長天期美債', color: '#3D7A9E', data: series.bonds },
           { key: 'futures', name: '5x 槓桿期貨', color: pal.up, data: series.futures },
           { key: 'options', name: '選擇權 (' + (sbOptMode === 'call' ? 'Buy Call' : 'Buy Put') + ')', color: pal.gold, data: series.options }
         ];
@@ -498,7 +498,7 @@
           ctx.beginPath(); ctx.arc(lx, ly, 6, 0, Math.PI * 2); ctx.fill();
           ctx.font = '700 11px "Noto Sans TC", sans-serif';
           ctx.textAlign = 'left';
-          ctx.fillText('D' + currentSim.liquidatedDay + ' 觸發斷頭砍倉', Math.min(w - 135, lx + 8), ly - 10);
+          ctx.fillText('D' + currentSim.liquidatedDay + ' 觸發強制平倉', Math.min(w - 135, lx + 8), ly - 10);
         }
 
         // Update KPI cards at current day

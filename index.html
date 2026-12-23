@@ -267,7 +267,7 @@
           <div>
             <span class="section-step">SUGGESTED LEARNING PATH</span>
             <h2>循序漸進建議學習路線</h2>
-            <p class="section-desc">建議依序先掌握沒有槓桿與到期日壓力的現貨與債券，再進入有保證金追繳機制的期貨與非線性的選擇權，最後到沙盒進行跨商品實戰對照。</p>
+            <p class="section-desc">建議依序先掌握沒有槓桿與到期日壓力的現貨與債券，再進入有保證金追繳機制的期貨與非線性的選擇權，最後到沙盒做跨商品實戰對照。</p>
           </div>
         </div>
 
@@ -378,7 +378,7 @@
             base:  { dx: 0,     dy: 0,     tag: '基準',     val: '權利金時間價值衰減' },
             hike:  { dx: 0.01,  dy: 0.08,  tag: '-35%',    val: '方向錯邊權利金縮水', sentiment: 'down' },
             bull:  { dx: -0.01, dy: -0.13, tag: '+145%',   val: 'Buy Call 凸性放大', sentiment: 'up' },
-            crash: { dx: -0.02, dy: -0.14, tag: '+220%',   val: 'Buy Put 避險與IV雙爆發', sentiment: 'up' }
+            crash: { dx: -0.02, dy: -0.14, tag: '+220%',   val: 'Buy Put 避險與 IV 雙爆發', sentiment: 'up' }
           }
         },
         {
@@ -393,7 +393,7 @@
             base:  { dx: 0,     dy: 0,     tag: '基準',     val: '每日洗價＋保證金制度' },
             hike:  { dx: 0.01,  dy: 0.22,  tag: '-40%',    val: '5x 槓桿多單跌破維持線觸發追繳', sentiment: 'down' },
             bull:  { dx: 0.01,  dy: -0.08, tag: '+75%',    val: '保證金報酬率倍數放大', sentiment: 'up' },
-            crash: { dx: 0.02,  dy: 0.44,  tag: '斷頭平倉', val: '劇烈跌勢觸發強制砍倉', sentiment: 'down' }
+            crash: { dx: 0.02,  dy: 0.44,  tag: '斷頭平倉', val: '劇烈跌勢觸發強制平倉', sentiment: 'down' }
           }
         }
       ];
