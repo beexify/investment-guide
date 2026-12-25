@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>股票（Stocks &amp; ETF）互動圖解｜投資工具互動研究室</title>
-  <meta name="description" content="透過即時五檔委託簿與 K 線生成動畫、30 年複利雪球模擬器、以及 EPS × 本益比戴維斯雙擊天平，一次掌握股票投資的核心邏輯。">
+  <meta name="description" content="透過即時五檔委託簿與 K 線生成動畫、30 年複利雪球模擬器以及 EPS × 本益比戴維斯雙擊天平，一次掌握股票投資的核心邏輯。">
   <script>try{var t=localStorage.getItem('ka-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';var m=localStorage.getItem('invest-guide-market');if(m==='us'||m==='tw')document.documentElement.dataset.market=m;}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,7 +105,7 @@
           <div>
             <span class="section-step">01 / 動態入門：市場微結構</span>
             <h2>即時五檔委託簿與 K 線生成動畫</h2>
-            <p class="section-desc">觀察「市價大單」如何直接吃掉掛單推升或壓低成交價，並即時在右側繪製出一根根包含開盤、最高、最低、收盤（OHLC）的動態 K 線。試著切換上方「台股制（紅漲綠跌）/ 國際制（綠漲紅跌）」，K 線色彩會即時反轉。</p>
+            <p class="section-desc">觀察「市價大單」如何直接吃掉掛單推升或壓低成交價，並即時在右側繪製出一根根包含開盤、最高、最低、收盤（OHLC）的動態 K 線。試著切換上方「台股制（紅漲綠跌）／國際制（綠漲紅跌）」，K 線色彩會即時反轉。</p>
           </div>
           <div class="btn-row">
             <button type="button" class="btn btn-primary" id="ob-play-btn">暫停盤中跳動</button>
@@ -164,7 +164,7 @@
           <div>
             <span class="section-step">02 / 核心引擎：時間的力量</span>
             <h2>複利雪球與股利再投入（DRIP）模擬器</h2>
-            <p class="section-desc">比較「股利再投入（指數型成長）」、「只領股利不投入（錯失股利複利）」與「把現金放銀行被通膨侵蝕」三條軌跡在 10–30 年後的驚人差距。</p>
+            <p class="section-desc">比較「股利再投入（指數型成長）」、「只領股利不投入（錯失股利複利）」與「持有純現金被通膨侵蝕（未計利息）」三條軌跡在 10–30 年後的驚人差距。</p>
           </div>
           <div class="seg-group" id="comp-presets">
             <button type="button" class="seg-btn active" data-preset="0050">台股 0050 情境（8% / 殖利率 3.5%）</button>
@@ -349,7 +349,7 @@
               <tr>
                 <td><strong>交易稅與股利稅</strong></td>
                 <td>賣出課徵 0.3% 證交稅（ETF 為 0.1%）；股利併入綜所稅或 28% 分開計稅</td>
-                <td>無證交稅；非美籍投資人現金股利預扣 30% 預扣稅（美國註冊債券 ETF 之利息性質配息部分可申請退稅）</td>
+                <td>無證交稅；非美籍投資人現金股利適用 30% 預扣稅（美國註冊債券 ETF 之利息性質配息部分可申請退稅）</td>
               </tr>
               <tr>
                 <td><strong>交易時段（台北時間）</strong></td>
@@ -902,7 +902,7 @@
         var bars = [
           { label: '目前股價', sub: 'EPS ' + eps.toFixed(1) + ' × ' + pe1 + 'x', val: res.currentPrice, color: pal.muted },
           { label: '僅計獲利變動', sub: 'EPS ' + res.futureEps.toFixed(1) + ' × ' + pe1 + 'x', val: earningsOnlyPrice, color: pal.gold },
-          { label: '雙擊/雙殺終值', sub: 'EPS ' + res.futureEps.toFixed(1) + ' × ' + pe2 + 'x', val: res.futurePrice, color: res.totalReturnPct >= 0 ? pal.up : pal.down }
+          { label: '3 年後預估股價', sub: 'EPS ' + res.futureEps.toFixed(1) + ' × ' + pe2 + 'x', val: res.futurePrice, color: res.totalReturnPct >= 0 ? pal.up : pal.down }
         ];
 
         var colW = (w - pad.left - pad.right) / 3;

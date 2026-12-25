@@ -186,10 +186,10 @@
               <canvas id="spectrum-canvas" aria-label="四大投資工具風險報酬動態光譜"></canvas>
             </div>
             <div class="scenario-bar">
-              <span class="scenario-label">一鍵情境模擬反應：</span>
+              <span class="scenario-label">一鍵情境示意反應：</span>
               <div class="seg-group" id="hero-scenario-btns" role="group" aria-label="快速總經情境">
                 <button type="button" class="seg-btn active" data-scene="base">基準常態</button>
-                <button type="button" class="seg-btn" data-scene="hike">央行突然升息 +1%</button>
+                <button type="button" class="seg-btn" data-scene="hike">央行突然升息 +1 個百分點</button>
                 <button type="button" class="seg-btn" data-scene="bull">多頭牛市 +15%</button>
                 <button type="button" class="seg-btn" data-scene="crash">黑天鵝急跌 -20%</button>
               </div>
@@ -267,7 +267,7 @@
           <div>
             <span class="section-step">SUGGESTED LEARNING PATH</span>
             <h2>循序漸進建議學習路線</h2>
-            <p class="section-desc">建議依序先掌握沒有槓桿與到期日壓力的現貨與債券，再進入有保證金追繳機制的期貨與非線性的選擇權，最後到沙盒做跨商品實戰對照。</p>
+            <p class="section-desc">建議依序先掌握沒有高槓桿追繳與時間價值耗損壓力的現貨股票與債券，再進入有保證金追繳機制的期貨與非線性的選擇權，最後到沙盒做跨商品實戰對照。</p>
           </div>
         </div>
 
@@ -348,7 +348,7 @@
             base:  { dx: 0,     dy: 0,     tag: '基準',     val: '4.0% 年化票息' },
             hike:  { dx: 0.02,  dy: 0.10,  tag: '-11.5%',  val: '升息壓低長債價格', sentiment: 'down' },
             bull:  { dx: -0.01, dy: -0.03, tag: '+1.2%',   val: '穩健領息波動小', sentiment: 'up' },
-            crash: { dx: -0.02, dy: -0.14, tag: '+11.8%',  val: '避險資金＋降息預期', sentiment: 'up' }
+            crash: { dx: -0.02, dy: -0.14, tag: '+11.8%',  val: '避險資金 + 降息預期', sentiment: 'up' }
           }
         },
         {
@@ -358,7 +358,7 @@
           baseY: 0.54,
           r: 24,
           tone: 'accent',
-          curveTitle: '線性持股損益＋長期複利斜率',
+          curveTitle: '線性持股損益 + 長期複利斜率',
           reactions: {
             base:  { dx: 0,     dy: 0,     tag: '基準',     val: '1x 現貨隨企業成長' },
             hike:  { dx: 0.03,  dy: 0.12,  tag: '-8.0%',   val: '高估值面臨折現壓縮', sentiment: 'down' },
@@ -390,7 +390,7 @@
           tone: 'gold',
           curveTitle: '高槓桿線性斜率（5x–20x 放大盈虧）',
           reactions: {
-            base:  { dx: 0,     dy: 0,     tag: '基準',     val: '每日洗價＋保證金制度' },
+            base:  { dx: 0,     dy: 0,     tag: '基準',     val: '每日洗價 + 保證金制度' },
             hike:  { dx: 0.01,  dy: 0.22,  tag: '-40%',    val: '5x 槓桿多單跌破維持線觸發追繳', sentiment: 'down' },
             bull:  { dx: 0.01,  dy: -0.08, tag: '+75%',    val: '保證金報酬率倍數放大', sentiment: 'up' },
             crash: { dx: 0.02,  dy: 0.44,  tag: '斷頭平倉', val: '劇烈跌勢觸發強制平倉', sentiment: 'down' }

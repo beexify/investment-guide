@@ -97,7 +97,7 @@
         },
         riskLevel: 5,
         returnLevel: 5,
-        leverageLabel: '5x – 20x 高槓桿',
+        leverageLabel: '5x–20x 高槓桿',
         horizon: '短線交易／避險',
         curveKind: 'leveraged',
         tags: ['每日洗價', '追繳與斷頭', '正逆價差'],

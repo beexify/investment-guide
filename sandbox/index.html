@@ -155,7 +155,7 @@
           <div>
             <span class="section-step">02 / 同步動態賽道模擬</span>
             <h2>五大總經劇本：同本金 60 天資金實戰比較</h2>
-            <p class="section-desc">假設將相同本金分別投入「1x 現貨股票」、「5x 槓桿做多期貨（含 25% 風險指標強制平倉（斷頭）機制）」、「60 天價平選擇權（Black-Scholes 逐日計價）」與「20 年長天期美債」，觀察劇本推進 60 天後的結局差異。</p>
+            <p class="section-desc">假設將相同本金分別投入「1x 現貨股票」、「5x 槓桿做多期貨（含 25% 風險指標強制平倉／斷頭機制）」、「60 天價平選擇權（全額投入權利金，Black-Scholes 逐日計價）」與「20 年長天期美債」，觀察劇本推進 60 天後的結局差異。</p>
           </div>
           <div class="seg-group" id="sb-cap-btns">
             <button type="button" class="seg-btn active" data-cap="300000" data-cur="TWD">投入 NT$300,000</button>
@@ -165,10 +165,10 @@
 
         <div class="seg-group" id="sb-scene-btns" style="margin-bottom: 16px;">
           <button type="button" class="seg-btn active" data-sc="bull">1. 溫和長多牛市（股市 +18%）</button>
-          <button type="button" class="seg-btn" data-sc="rate_hike">2. 央行暴力升息（利率 +2.0%）</button>
+          <button type="button" class="seg-btn" data-sc="rate_hike">2. 央行暴力升息（利率 +2.0 個百分點）</button>
           <button type="button" class="seg-btn" data-sc="crash">3. 黑天鵝閃崩（股市 -25%）</button>
           <button type="button" class="seg-btn" data-sc="sideways">4. 區間震盪 60 天（股市 0%）</button>
-          <button type="button" class="seg-btn" data-sc="recession_cut">5. 景氣衰退啟動降息（利率 -1.5%）</button>
+          <button type="button" class="seg-btn" data-sc="recession_cut">5. 景氣衰退啟動降息（利率 -1.5 個百分點）</button>
         </div>
 
         <div class="stage-panel">
@@ -519,7 +519,7 @@
           var dd = calcRunningMdd(tr.data, day);
           var extra = (tr.key === 'futures' && currentSim.liquidatedDay !== null && day >= currentSim.liquidatedDay)
             ? '<span class="down-text" style="font-weight:700;">已斷頭平倉</span>'
-            : ('過程最大跌幅（MDD）：' + (dd > 0.05 ? '-' : '') + dd.toFixed(1) + '%');
+            : ('期間最大回檔（MDD）：' + (dd > 0.05 ? '-' : '') + dd.toFixed(1) + '%');
           return (
             '<div class="race-card" style="border-top-color:' + tr.color + ';">' +
               '<div class="metric-label">' + tr.name + '</div>' +
@@ -623,7 +623,7 @@
             name: '股票（Stocks & ETF）',
             path: '../topics/stocks/index.html',
             score: Math.round((hVal * 10 + (6 - Math.abs(rVal - 3)) * 5 + (6 - Math.abs(tVal - 2)) * 4) / 0.95),
-            reason: '免盯盤、沒有到期日，最能把長期投資時間轉化為企業複利。'
+            reason: '無須頻繁盯盤、沒有到期日，最能把長期投資時間轉化為企業複利。'
           },
           {
             id: 'bonds',
@@ -644,7 +644,7 @@
             name: '選擇權（Options）',
             path: '../topics/options/index.html',
             score: Math.round((rVal * 6 + tVal * 8 + (6 - Math.abs(hVal - 2)) * 6) / 1.0),
-            reason: '適合波段事件交易、組合保護避險（如 Covered Call）與控制最大虧損上限。'
+            reason: '適合波段事件交易、部位保護避險（如 Buy Put）或收益增強（如 Covered Call），並可用價差單鎖住最大虧損。'
           }
         ];
 

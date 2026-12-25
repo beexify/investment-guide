@@ -15,7 +15,7 @@
 - **主題 01：股票（五檔委託簿撮合、30 年複利雪球、EPS × 本益比雙擊）** — https://beexify.github.io/investment-guide/topics/stocks/
 - **主題 02：債券（票息現金流、利率蹺蹺板、2Y vs 20Y 存續期間、殖利率曲線）** — https://beexify.github.io/investment-guide/topics/bonds/
 - **主題 03：期貨（每日洗價資金流、保證金水位與斷頭模擬、正逆價差收斂）** — https://beexify.github.io/investment-guide/topics/futures/
-- **主題 04：選擇權（Black-Scholes 曲面、60 天時間價值融冰、四大 Greeks 儀表板）** — https://beexify.github.io/investment-guide/topics/options/
+- **主題 04：選擇權（Black-Scholes 損益曲線、60 天時間價值融冰、四大 Greeks 儀表板）** — https://beexify.github.io/investment-guide/topics/options/
 - **跨商品實戰：比較雷達圖與五大總經事件同步沙盒** — https://beexify.github.io/investment-guide/sandbox/
 
 ---
@@ -30,7 +30,7 @@ investment-guide/
 ├── README.md                      # 本說明與未來擴充指南
 ├── index.html                     # 首頁導覽與風險報酬動態光譜
 ├── shared/
-│   ├── invest.css                 # Tier 3 金融專屬樣式與台美紅綠變數（橋接 --ka-* Token）
+│   ├── invest.css                 # Tier 3 金融專屬樣式與台股／國際制紅綠變數（橋接 --ka-* Token）
 │   ├── topics.js                  # 【擴充核心】全站主題註冊表（Single Source of Truth）
 │   ├── prefs.js                   # 橋接 window.KA 主題同步、市場配色條與 HiDPI Canvas 工具
 │   └── finance-math.js            # 純 JS 金融數學引擎（複利、保證金、Black-Scholes、債券定價、總經模擬）

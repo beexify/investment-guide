@@ -103,6 +103,12 @@
       verdict = '獲利成長抵銷估值下修';
     } else if (growthPct <= 0 && futurePE > currentPE * 1.05) {
       verdict = '估值膨脹支撐（需防修正風險）';
+    } else if (growthPct <= 3 && futurePE < currentPE * 0.95) {
+      verdict = '估值壓縮拖累股價';
+    } else if (growthPct < 0) {
+      verdict = '獲利下滑拖累股價';
+    } else if (growthPct === 0) {
+      verdict = '獲利與估值大致持平';
     }
 
     return {
@@ -502,7 +508,7 @@
     crash: {
       id: 'crash',
       name: '黑天鵝閃崩事件',
-      subtitle: '突發系統性衝擊導致股市急跌 -25%，隱含波動率翻倍，資金湧入美債避險並壓低殖利率 1.0 個百分點。',
+      subtitle: '突發系統性衝擊導致股市急跌 -25%，隱含波動率飆升逾倍（20% → 48%），資金湧入美債避險並壓低殖利率 1.0 個百分點。',
       stockEnd: -0.25,
       yieldDelta: -1.0,
       ivStart: 0.20,

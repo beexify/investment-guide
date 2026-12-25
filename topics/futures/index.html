@@ -78,7 +78,7 @@
         <div class="stage-panel">
           <div class="stage-header">
             <h3 class="stage-title">結算所雙邊保證金即時清算示意</h3>
-            <span class="num" id="mtm-status-text" style="font-size:0.86rem;">模擬盤中結算準備中……</span>
+            <span class="num" id="mtm-status-text" style="font-size:0.86rem;">模擬每日收盤結算準備中……</span>
           </div>
           <div class="canvas-wrap">
             <canvas id="mtm-canvas" aria-label="期貨每日洗價資金流動畫"></canvas>
@@ -97,10 +97,10 @@
             <p class="section-desc">選擇台指或美股微型合約，拖曳指數價位或直接播放「急殺閃崩」市場劇本，親眼看權益數跌破維持保證金線，並對比「同樣本金買現貨」的損益差距。</p>
           </div>
           <div class="seg-group" id="fut-contract-btns">
-            <button type="button" class="seg-btn active" data-c="tmf">微台指 TMF (NT$10/點)</button>
-            <button type="button" class="seg-btn" data-c="mtx">小台指 MTX (NT$50/點)</button>
-            <button type="button" class="seg-btn" data-c="tx">大台指 TX (NT$200/點)</button>
-            <button type="button" class="seg-btn" data-c="mes">美股微型標普 MES (US$5/點)</button>
+            <button type="button" class="seg-btn active" data-c="tmf">微台指 TMF（NT$10/點）</button>
+            <button type="button" class="seg-btn" data-c="mtx">小台指 MTX（NT$50/點）</button>
+            <button type="button" class="seg-btn" data-c="tx">大台指 TX（NT$200/點）</button>
+            <button type="button" class="seg-btn" data-c="mes">美股微型標普 MES（US$5/點）</button>
           </div>
         </div>
 
@@ -358,7 +358,7 @@
         ctx.font = '11px "Noto Sans TC", sans-serif';
         ctx.fillText('每日履約保證清算中心', midX, cy + 14);
 
-        drawAccountBox(rightX, '空方帳戶 (Short)', '避險賣方／對作方', mtmState.shortEquity, pal.down);
+        drawAccountBox(rightX, '空方帳戶 (Short)', '避險賣方／投機賣方', mtmState.shortEquity, pal.down);
       }
 
       mtmAutoBtn.textContent = mtmAuto ? '暫停自動洗價' : '自動播放每日洗價';
