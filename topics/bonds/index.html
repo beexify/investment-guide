@@ -218,7 +218,7 @@
           <div class="stage-panel">
             <div class="stage-header">
               <h3 class="stage-title">3M – 30Y 美國公債殖利率曲線平滑切換</h3>
-              <span class="num muted-text" id="yc-spread-badge">10Y − 2Y 利差：+0.80%</span>
+              <span class="num muted-text" id="yc-spread-badge">10Y − 2Y 利差：+0.80 個百分點</span>
             </div>
             <div class="canvas-wrap">
               <canvas id="yc-canvas" aria-label="殖利率曲線動態變形圖"></canvas>
@@ -605,7 +605,7 @@
 
         var spread = d.rates[4] - d.rates[2]; // 10Y - 2Y
         var spEl = document.getElementById('yc-spread-badge');
-        spEl.textContent = '10Y − 2Y 利差：' + (spread >= 0 ? '+' : '') + spread.toFixed(2) + '%';
+        spEl.textContent = '10Y − 2Y 利差：' + (spread >= 0 ? '+' : '') + spread.toFixed(2) + ' 個百分點';
         spEl.className = 'num ' + (spread < 0 ? 'down-text' : 'accent-text');
 
         if (ycAnimId) window.cancelAnimationFrame(ycAnimId);

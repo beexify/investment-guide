@@ -25,11 +25,12 @@
     var inflation = Math.max(0, Number(opts.inflationRate) || 0) / 100;
 
     var totalRate = annualRate;
-    var priceGrowthRate = annualRate - dividendYield;
+    var priceGrowthRate = Math.max(-0.99, annualRate - dividendYield);
 
     var monthlyTotal = Math.pow(1 + totalRate, 1 / 12) - 1;
     var monthlyPrice = Math.pow(1 + priceGrowthRate, 1 / 12) - 1;
-    var monthlyDiv = dividendYield / 12;
+    // Derive monthly dividend from the gap so total monthly return matches monthlyTotal (DRIP >= noDrip for totalRate >= 0)
+    var monthlyDiv = Math.max(0, monthlyTotal - monthlyPrice);
 
     var dripBal = principal;
     var noDripStock = principal;

@@ -344,7 +344,7 @@
           ctx.fillText(prefs.fmtMoney(equity), cx, cy + 24);
         }
 
-        drawAccountBox(leftX, '多方帳戶 (Long)', '投機買方／避險者', mtmState.longEquity, pal.up);
+        drawAccountBox(leftX, '多方帳戶（Long）', '投機買方／避險者', mtmState.longEquity, pal.up);
 
         // Clearinghouse center hub
         ctx.fillStyle = pal.accent;
@@ -358,7 +358,7 @@
         ctx.font = '11px "Noto Sans TC", sans-serif';
         ctx.fillText('每日履約保證清算中心', midX, cy + 14);
 
-        drawAccountBox(rightX, '空方帳戶 (Short)', '避險賣方／投機賣方', mtmState.shortEquity, pal.down);
+        drawAccountBox(rightX, '空方帳戶（Short）', '避險賣方／投機賣方', mtmState.shortEquity, pal.down);
       }
 
       mtmAutoBtn.textContent = mtmAuto ? '暫停自動洗價' : '自動播放每日洗價';
@@ -452,9 +452,9 @@
         var alertBox = document.getElementById('f-alert-box');
         var alertTxt = document.getElementById('f-alert-text');
         alertBox.className = 'callout' + (sim.status === 'liquidated' ? ' danger' : (sim.status === 'margin_call' || sim.status === 'warning' ? ' warn' : ''));
-        alertTxt.textContent = sim.statusLabel + '（目前權益數：' + prefs.fmtMoney(Math.max(0, sim.equity), c.currency) + '）';
+        alertTxt.textContent = sim.statusLabel + '（目前權益數：' + prefs.fmtMoney(sim.equity, c.currency) + (sim.equity < 0 ? '，已產生超額損失' : '') + '）';
 
-        document.getElementById('tank-ratio-lbl').textContent = '風險指標：' + Math.max(0, sim.maintenanceRatio).toFixed(1) + '%';
+        document.getElementById('tank-ratio-lbl').textContent = '風險指標：' + sim.maintenanceRatio.toFixed(1) + '%';
         drawTank(sim, c.currency);
       }
 
@@ -521,7 +521,7 @@
         ctx.fillStyle = pal.ink;
         ctx.font = '700 11px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(prefs.fmtMoney(Math.max(0, sim.equity), currency), tx + tankW / 2, Math.max(ty + 14, eqTopY - 6));
+        ctx.fillText(prefs.fmtMoney(sim.equity, currency), tx + tankW / 2, Math.max(ty + 14, eqTopY - 6));
       }
 
       function runPriceScript(keyframes) {
@@ -569,6 +569,7 @@
         for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
         btn.classList.add('active');
         curSide = btn.getAttribute('data-side');
+        document.getElementById('script-crash').textContent = curSide === 'long' ? '急殺閃崩（追繳斷頭）' : '急拉軋空（追繳斷頭）';
         updateMarginView();
       });
 
