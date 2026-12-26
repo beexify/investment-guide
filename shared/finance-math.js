@@ -101,9 +101,9 @@
     } else if (growthPct < -2 && futurePE < currentPE * 0.95) {
       verdict = '戴維斯雙殺（獲利下滑 × 估值壓縮）';
     } else if (growthPct > 3 && futurePE < currentPE * 0.95) {
-      verdict = '獲利成長抵銷估值下修';
-    } else if (growthPct <= 0 && futurePE > currentPE * 1.05) {
-      verdict = '估值膨脹支撐（需防修正風險）';
+      verdict = totalReturnPct >= 0 ? '獲利成長抵銷估值下修' : '估值下修幅度大於獲利成長';
+    } else if (growthPct <= 3 && futurePE > currentPE * 1.05) {
+      verdict = totalReturnPct >= 0 ? '估值膨脹推升（需防修正風險）' : '獲利下滑幅度大於估值擴張';
     } else if (growthPct <= 3 && futurePE < currentPE * 0.95) {
       verdict = '估值壓縮拖累股價';
     } else if (growthPct < 0) {

@@ -405,7 +405,7 @@
         dBar.style.width = Math.min(100, Math.abs(g.delta) * 100) + '%';
         dBar.style.background = g.delta >= 0 ? 'var(--up)' : 'var(--down)';
         document.getElementById('g-delta-desc').textContent =
-          (strategyId === 'covered_call' ? '標的價格每漲 1 點/元，組合部位價值約變動 ' : '標的價格每漲 1 點/元，選擇權理論價格約變動 ') + (g.delta >= 0 ? '+' : '') + g.delta.toFixed(2) + '（相當於 ' + Math.round(g.delta * 100) + '% 標的現貨方向曝險）。';
+          (strategyId === 'covered_call' ? '標的價格每漲 1 點/元，組合單位價值約變動 ' : '標的價格每漲 1 點/元，選擇權理論價格約變動 ') + (g.delta >= 0 ? '+' : '') + g.delta.toFixed(2) + '（相當於 ' + Math.round(g.delta * 100) + '% 標的現貨方向曝險）。';
 
         document.getElementById('g-gamma-val').textContent = (g.gamma >= 0 ? '+' : '') + g.gamma.toFixed(4);
         var gammaScale = marketMode === 'txo' ? 40000 : 800;
