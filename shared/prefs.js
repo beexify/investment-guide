@@ -173,7 +173,7 @@
         up: '#C93B3B', upSoft: 'rgba(201,59,59,0.12)',
         down: '#1B7F5C', downSoft: 'rgba(27,127,92,0.12)',
         grid: 'rgba(22,25,29,0.08)', axis: 'rgba(22,25,29,0.28)',
-        warn: '#A3610E', danger: '#B93225'
+        warn: '#A3610E', danger: '#B93225', dangerSoft: 'rgba(185,50,37,0.12)'
       };
     }
     var kaPal = (root.KA && typeof root.KA.getPalette === 'function') ? root.KA.getPalette() : null;
@@ -200,7 +200,8 @@
       grid: v('--chart-grid', 'rgba(22,25,29,0.08)'),
       axis: v('--chart-axis', 'rgba(22,25,29,0.28)'),
       warn: (kaPal && kaPal.warn) || v('--ka-warn', '#A3610E'),
-      danger: (kaPal && kaPal.danger) || v('--ka-danger', '#B93225')
+      danger: (kaPal && kaPal.danger) || v('--ka-danger', '#B93225'),
+      dangerSoft: (kaPal && kaPal.dangerSoft) || v('--danger-soft', 'rgba(185,50,37,0.12)')
     };
   }
 
@@ -235,24 +236,32 @@
   function fmtMoney(n, currency) {
     if (!isFinite(n)) return '—';
     var prefix = currency === 'USD' ? 'US$' : (currency === 'NONE' ? '' : 'NT$');
-    var sign = n < 0 ? '-' : '';
-    var decimals = currency === 'USD' && Math.abs(n) < 1000 ? 2 : 0;
-    return sign + prefix + fmtNum(Math.abs(n), decimals);
+    var absVal = Math.abs(n);
+    var decimals = currency === 'USD' && absVal < 1000 ? 2 : 0;
+    var numStr = fmtNum(absVal, decimals);
+    var isZero = Number(numStr.replace(/,/g, '')) === 0;
+    var sign = (!isZero && n < 0) ? '-' : '';
+    return sign + prefix + numStr;
   }
 
   function fmtSignedMoney(n, currency) {
     if (!isFinite(n)) return '—';
     var prefix = currency === 'USD' ? 'US$' : (currency === 'NONE' ? '' : 'NT$');
-    var sign = n > 0 ? '+' : (n < 0 ? '-' : '');
-    var decimals = currency === 'USD' && Math.abs(n) < 1000 ? 2 : 0;
-    return sign + prefix + fmtNum(Math.abs(n), decimals);
+    var absVal = Math.abs(n);
+    var decimals = currency === 'USD' && absVal < 1000 ? 2 : 0;
+    var numStr = fmtNum(absVal, decimals);
+    var isZero = Number(numStr.replace(/,/g, '')) === 0;
+    var sign = isZero ? '' : (n > 0 ? '+' : '-');
+    return sign + prefix + numStr;
   }
 
   function fmtPct(n, decimals) {
     if (!isFinite(n)) return '—';
     var d = typeof decimals === 'number' ? decimals : 1;
-    var sign = n > 0 ? '+' : (n < 0 ? '-' : '');
-    return sign + Math.abs(n).toFixed(d) + '%';
+    var absStr = Math.abs(n).toFixed(d);
+    var isZero = Number(absStr) === 0;
+    var sign = isZero ? '' : (n > 0 ? '+' : '-');
+    return sign + absStr + '%';
   }
 
   function prefersReducedMotion() {

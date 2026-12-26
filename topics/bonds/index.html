@@ -444,7 +444,7 @@
         document.getElementById('m-d2').textContent = '修正存續期間 ' + b2.modifiedDuration.toFixed(1) + ' 年（' + prefs.fmtPct(b2.price - 100, 1) + '）';
         var p20El = document.getElementById('m-p20');
         p20El.textContent = b20.price.toFixed(2);
-        p20El.className = 'metric-value ' + (b20.price >= 100 ? 'up-text' : 'down-text');
+        p20El.className = 'metric-value' + (Math.abs(b20.price - 100) < 0.005 ? '' : (b20.price > 100 ? ' up-text' : ' down-text'));
         document.getElementById('m-d20').textContent = '修正存續期間 ' + b20.modifiedDuration.toFixed(1) + ' 年（' + prefs.fmtPct(b20.price - 100, 1) + '）';
 
         // Seesaw tilt: higher market yield => left side (yield) rises, right side (bond price) falls (positive angle = clockwise)
