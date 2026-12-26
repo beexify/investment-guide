@@ -544,6 +544,7 @@
       document.getElementById('sb-scene-btns').addEventListener('click', function (ev) {
         var btn = ev.target.closest('[data-sc]');
         if (!btn) return;
+        if (sbAnim) { window.cancelAnimationFrame(sbAnim); sbAnim = null; playBtn.textContent = '播放 60 天模擬'; }
         var btns = document.querySelectorAll('#sb-scene-btns .seg-btn');
         for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
         btn.classList.add('active');

@@ -400,7 +400,9 @@
 
         // Update Greeks Dashboard
         var g = res.greeks;
-        document.getElementById('g-delta-val').textContent = (g.delta >= 0 ? '+' : '') + g.delta.toFixed(2);
+        var deltaAbs = Math.abs(g.delta).toFixed(2);
+        var deltaStr = (Number(deltaAbs) === 0 ? '' : (g.delta > 0 ? '+' : '-')) + deltaAbs;
+        document.getElementById('g-delta-val').textContent = deltaStr;
         var dBar = document.getElementById('g-delta-bar');
         dBar.style.width = Math.min(100, Math.abs(g.delta) * 100) + '%';
         dBar.style.background = g.delta >= 0 ? 'var(--up)' : 'var(--down)';
@@ -408,9 +410,11 @@
         var isShortSingle = strategyId === 'sell_call' || strategyId === 'sell_put';
         var deltaSubject = isCombo ? '組合單位價值' : (isShortSingle ? '賣方部位單位價值' : '選擇權理論價格');
         document.getElementById('g-delta-desc').textContent =
-          '標的價格每漲 1 點/元，' + deltaSubject + '約變動 ' + (g.delta >= 0 ? '+' : '') + g.delta.toFixed(2) + '（相當於 ' + Math.round(g.delta * 100) + '% 標的現貨方向曝險）。';
+          '標的價格每漲 1 點/元，' + deltaSubject + '約變動 ' + deltaStr + '（相當於 ' + Math.round(g.delta * 100) + '% 標的現貨方向曝險）。';
 
-        document.getElementById('g-gamma-val').textContent = (g.gamma >= 0 ? '+' : '') + g.gamma.toFixed(4);
+        var gammaAbs = Math.abs(g.gamma).toFixed(4);
+        var gammaStr = (Number(gammaAbs) === 0 ? '' : (g.gamma > 0 ? '+' : '-')) + gammaAbs;
+        document.getElementById('g-gamma-val').textContent = gammaStr;
         var gammaScale = marketMode === 'txo' ? 40000 : 800;
         document.getElementById('g-gamma-bar').style.width = Math.min(100, Math.abs(g.gamma) * gammaScale) + '%';
 
@@ -599,6 +603,7 @@
       document.getElementById('opt-market-btns').addEventListener('click', function (ev) {
         var btn = ev.target.closest('[data-m]');
         if (!btn) return;
+        if (decayAnim) { window.cancelAnimationFrame(decayAnim); decayAnim = null; }
         var btns = document.querySelectorAll('#opt-market-btns .seg-btn');
         for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
         btn.classList.add('active');
