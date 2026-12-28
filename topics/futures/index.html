@@ -96,11 +96,11 @@
             <h2>槓桿倍數、保證金水位計與追繳／斷頭模擬器</h2>
             <p class="section-desc">選擇台指或美股微型合約，拖曳指數價位或直接播放「急殺閃崩」市場劇本，親眼看權益數跌破維持保證金線，並對比「同樣本金買現貨」的損益差距。</p>
           </div>
-          <div class="seg-group" id="fut-contract-btns">
-            <button type="button" class="seg-btn active" data-c="tmf">微台指 TMF（NT$10/點）</button>
-            <button type="button" class="seg-btn" data-c="mtx">小台指 MTX（NT$50/點）</button>
-            <button type="button" class="seg-btn" data-c="tx">大台指 TX（NT$200/點）</button>
-            <button type="button" class="seg-btn" data-c="mes">美股微型標普 MES（US$5/點）</button>
+          <div class="seg-group" id="fut-contract-btns" role="group" aria-label="期貨合約規格選擇">
+            <button type="button" class="seg-btn active" data-c="tmf" aria-pressed="true">微台指 TMF（NT$10/點）</button>
+            <button type="button" class="seg-btn" data-c="mtx" aria-pressed="false">小台指 MTX（NT$50/點）</button>
+            <button type="button" class="seg-btn" data-c="tx" aria-pressed="false">大台指 TX（NT$200/點）</button>
+            <button type="button" class="seg-btn" data-c="mes" aria-pressed="false">美股微型標普 MES（US$5/點）</button>
           </div>
         </div>
 
@@ -108,19 +108,19 @@
           <div class="panel">
             <div class="control-group">
               <div class="control-label"><span>交易方向</span></div>
-              <div class="seg-group" id="fut-side-btns">
-                <button type="button" class="seg-btn active" data-side="long">做多（看漲 Buy）</button>
-                <button type="button" class="seg-btn" data-side="short">做空（看跌 Sell）</button>
+              <div class="seg-group" id="fut-side-btns" role="group" aria-label="交易方向切換">
+                <button type="button" class="seg-btn active" data-side="long" aria-pressed="true">做多（看漲 Buy）</button>
+                <button type="button" class="seg-btn" data-side="short" aria-pressed="false">做空（看跌 Sell）</button>
               </div>
             </div>
 
             <div class="control-group">
-              <div class="control-label"><span>交易口數</span><span class="control-val" id="f-qty-val">1 口</span></div>
+              <div class="control-label"><label for="f-qty">交易口數</label><span class="control-val" id="f-qty-val">1 口</span></div>
               <input type="range" id="f-qty" min="1" max="5" step="1" value="1">
             </div>
 
             <div class="control-group">
-              <div class="control-label"><span>目前指數點位（進場點 <span id="f-entry-label">22,000</span>）</span><span class="control-val" id="f-price-val">22,000</span></div>
+              <div class="control-label"><label for="f-price">目前指數點位（進場點 <span id="f-entry-label">22,000</span>）</label><span class="control-val" id="f-price-val">22,000</span></div>
               <input type="range" id="f-price" min="19500" max="24500" step="10" value="22000">
             </div>
 
@@ -201,9 +201,9 @@
             <p class="section-desc">期貨價格與現貨指數之間的落差稱為「期現貨價差（期貨 − 現貨）」（註：傳統定義的「基差 Basis」為「現貨 − 期貨」，與價差符號相反）。無論期初溢價或折價多少，當時間走到每月結算日（T=0），兩者價差都會收斂歸零。</p>
           </div>
           <div class="btn-row">
-            <div class="seg-group" id="basis-mode-btns">
-              <button type="button" class="seg-btn active" data-bmode="contango">正價差（期貨 &gt; 現貨）</button>
-              <button type="button" class="seg-btn" data-bmode="backwardation">逆價差（期貨 &lt; 現貨）</button>
+            <div class="seg-group" id="basis-mode-btns" role="group" aria-label="期現貨基差形態切換">
+              <button type="button" class="seg-btn active" data-bmode="contango" aria-pressed="true">正價差（期貨 &gt; 現貨）</button>
+              <button type="button" class="seg-btn" data-bmode="backwardation" aria-pressed="false">逆價差（期貨 &lt; 現貨）</button>
             </div>
             <button type="button" class="btn btn-primary" id="basis-play-btn">播放 T-30 到期收斂</button>
           </div>
@@ -276,6 +276,7 @@
 
         var dirTxt = pts >= 0 ? ('上漲 +' + pts + ' 點 → 空方帳戶撥款 ' + prefs.fmtMoney(Math.abs(cash)) + ' 給多方') : ('下跌 ' + pts + ' 點 → 多方帳戶撥款 ' + prefs.fmtMoney(Math.abs(cash)) + ' 給空方');
         mtmStatus.textContent = '第 ' + mtmState.day + ' 日結算：' + dirTxt;
+        if (prefs.prefersReducedMotion()) drawMtm();
       }
 
       function drawMtm() {
@@ -518,10 +519,19 @@
         drawThreshold(sim.liquidationThreshold, '25% 斷頭', pal.danger);
 
         // Current equity text inside/above tank
-        ctx.fillStyle = pal.ink;
+        var labelY = Math.max(ty + 14, eqTopY - 6);
+        var insideLiquid = labelY > eqTopY;
+        var labelColor = pal.ink;
+        if (insideLiquid) {
+          if (sim.status === 'liquidated') labelColor = pal.dangerFg;
+          else if (sim.status === 'margin_call' || sim.status === 'warning') labelColor = pal.warnFg;
+          else if (sim.pnl > 0) labelColor = pal.upFg;
+          else labelColor = pal.accentFg;
+        }
+        ctx.fillStyle = labelColor;
         ctx.font = '700 11px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(prefs.fmtMoney(sim.equity, currency), tx + tankW / 2, Math.max(ty + 14, eqTopY - 6));
+        ctx.fillText(prefs.fmtMoney(sim.equity, currency), tx + tankW / 2, labelY);
       }
 
       function runPriceScript(keyframes) {
@@ -557,8 +567,8 @@
         var btn = ev.target.closest('[data-c]');
         if (!btn) return;
         var btns = document.querySelectorAll('#fut-contract-btns .seg-btn');
-        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-        btn.classList.add('active');
+        for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); btns[i].setAttribute('aria-pressed', 'false'); }
+        btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true');
         switchContract(btn.getAttribute('data-c'));
       });
 
@@ -566,8 +576,8 @@
         var btn = ev.target.closest('[data-side]');
         if (!btn) return;
         var btns = document.querySelectorAll('#fut-side-btns .seg-btn');
-        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-        btn.classList.add('active');
+        for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); btns[i].setAttribute('aria-pressed', 'false'); }
+        btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true');
         curSide = btn.getAttribute('data-side');
         document.getElementById('script-crash').textContent = curSide === 'long' ? '急殺閃崩（追繳斷頭）' : '急拉軋空（追繳斷頭）';
         updateMarginView();
@@ -700,8 +710,8 @@
         var btn = ev.target.closest('[data-bmode]');
         if (!btn) return;
         var btns = document.querySelectorAll('#basis-mode-btns .seg-btn');
-        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-        btn.classList.add('active');
+        for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); btns[i].setAttribute('aria-pressed', 'false'); }
+        btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true');
         basisMode = btn.getAttribute('data-bmode');
         basisDay = 30;
         drawBasis();

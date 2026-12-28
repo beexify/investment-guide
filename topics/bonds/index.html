@@ -89,11 +89,11 @@
         <div class="split-layout">
           <div class="panel">
             <div class="control-group">
-              <div class="control-label"><span>債券票面利率（Coupon Rate）</span><span class="control-val" id="b-coupon-val">4.5%</span></div>
+              <div class="control-label"><label for="b-coupon">債券票面利率（Coupon Rate）</label><span class="control-val" id="b-coupon-val">4.5%</span></div>
               <input type="range" id="b-coupon" min="1" max="8" step="0.5" value="4.5">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>債券到期年期（Maturity）</span><span class="control-val" id="b-years-val">5 年（10 期）</span></div>
+              <div class="control-label"><label for="b-years">債券到期年期（Maturity）</label><span class="control-val" id="b-years-val">5 年（10 期）</span></div>
               <input type="range" id="b-years" min="2" max="10" step="1" value="5">
             </div>
             <div class="metric-grid" style="grid-template-columns: 1fr 1fr;">
@@ -136,17 +136,17 @@
             <h2>利率與債價蹺蹺板 + 長短債存續期間對決</h2>
             <p class="section-desc">想像你手上有票面利率 4.0% 的舊債券，但市場新發行的公債殖利率突然升到 5.5%：大家只願意打折買你的舊債。年期越長的債券，受利率變動影響的「存續期間（Duration）」槓桿越大！</p>
           </div>
-          <div class="seg-group" id="yield-presets">
-            <button type="button" class="seg-btn active" data-y="4.0">平價發行（4.0%）</button>
-            <button type="button" class="seg-btn" data-y="5.5">暴力升息（+1.5 個百分點）</button>
-            <button type="button" class="seg-btn" data-y="2.5">降息循環（-1.5 個百分點）</button>
+          <div class="seg-group" id="yield-presets" role="group" aria-label="市場利率預設情境">
+            <button type="button" class="seg-btn active" data-y="4.0" aria-pressed="true">平價發行（4.0%）</button>
+            <button type="button" class="seg-btn" data-y="5.5" aria-pressed="false">暴力升息（+1.5 個百分點）</button>
+            <button type="button" class="seg-btn" data-y="2.5" aria-pressed="false">降息循環（-1.5 個百分點）</button>
           </div>
         </div>
 
         <div class="split-layout">
           <div class="panel">
             <div class="control-group">
-              <div class="control-label"><span>市場殖利率（Market Yield）</span><span class="control-val" id="d-yield-val">4.00%</span></div>
+              <div class="control-label"><label for="d-yield">市場殖利率（Market Yield）</label><span class="control-val" id="d-yield-val">4.00%</span></div>
               <input type="range" id="d-yield" min="1.5" max="7.5" step="0.1" value="4.0">
             </div>
 
@@ -206,11 +206,11 @@
             <h2>殖利率曲線（Yield Curve）動態變形</h2>
             <p class="section-desc">比較美國公債從 3 個月到 30 年期的利率結構。當短天期利率高於長天期時稱為「殖利率倒掛」，歷史上常被視為景氣降溫與降息循環的前兆。</p>
           </div>
-          <div class="seg-group" id="yc-presets">
-            <button type="button" class="seg-btn active" data-yc="normal">正常擴張（正斜率）</button>
-            <button type="button" class="seg-btn" data-yc="flat">升息末端（平坦化）</button>
-            <button type="button" class="seg-btn" data-yc="inverted">衰退警訊（倒掛 Inverted）</button>
-            <button type="button" class="seg-btn" data-yc="steep">降息啟動（牛市陡峭）</button>
+          <div class="seg-group" id="yc-presets" role="group" aria-label="殖利率曲線形態切換">
+            <button type="button" class="seg-btn active" data-yc="normal" aria-pressed="true">正常擴張（正斜率）</button>
+            <button type="button" class="seg-btn" data-yc="flat" aria-pressed="false">升息末端（平坦化）</button>
+            <button type="button" class="seg-btn" data-yc="inverted" aria-pressed="false">衰退警訊（倒掛 Inverted）</button>
+            <button type="button" class="seg-btn" data-yc="steep" aria-pressed="false">降息啟動（牛市陡峭）</button>
           </div>
         </div>
 
@@ -540,7 +540,7 @@
 
       dYieldSlider.addEventListener('input', function () {
         var btns = document.querySelectorAll('#yield-presets .seg-btn');
-        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+        for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); btns[i].setAttribute('aria-pressed', 'false'); }
         drawDuration();
       });
 
@@ -548,8 +548,8 @@
         var btn = ev.target.closest('[data-y]');
         if (!btn) return;
         var btns = document.querySelectorAll('#yield-presets .seg-btn');
-        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-        btn.classList.add('active');
+        for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); btns[i].setAttribute('aria-pressed', 'false'); }
+        btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true');
         dYieldSlider.value = btn.getAttribute('data-y');
         drawDuration();
       });
@@ -720,8 +720,8 @@
         var btn = ev.target.closest('[data-yc]');
         if (!btn) return;
         var btns = document.querySelectorAll('#yc-presets .seg-btn');
-        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-        btn.classList.add('active');
+        for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); btns[i].setAttribute('aria-pressed', 'false'); }
+        btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true');
         applyYcPreset(btn.getAttribute('data-yc'));
       });
       applyYcPreset('normal');

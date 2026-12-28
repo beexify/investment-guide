@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="../../shared/invest.css">
 </head>
 <!-- TODO: 將 data-ka-page 換成你在 shared/topics.js 註冊的 id -->
-<body data-ka-base="../.." data-ka-page="stocks">
+<body data-ka-base="../.." data-ka-page="topic-template">
   <div id="ka-header-mount"></div>
 
   <main>
@@ -35,37 +35,33 @@
     </section>
     <div id="invest-market-bar-mount"></div>
 
-    <!-- 模組 1：直覺運作原理動畫 -->
-    <section class="module-section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="section-step">01 / 核心運作機制（動畫圖解）</span>
-            <h2>動態原理解析</h2>
-            <p class="section-desc">建議放置可播放／暫停／單步控制的 Canvas 或 SVG 動態展示。</p>
+    <!-- 模組 1：直覺運作原理動畫（Tier 1 .ka-* + KA.createPlaybackController） -->
+    <section class="ka-container" style="padding-top: var(--ka-space-8); padding-bottom: var(--ka-space-10);">
+      <div class="ka-section-head">
+        <span class="ka-eyebrow">01 / 核心運作機制（動畫圖解）</span>
+        <h2>動態原理解析</h2>
+        <p>使用 <code>.ka-split</code>、<code>.ka-stage</code>、<code>.ka-range</code> 與 <code>KA.createPlaybackController()</code> 打造標準互動展示。</p>
+      </div>
+
+      <div class="ka-split">
+        <div class="ka-card" style="display: flex; flex-direction: column; gap: var(--ka-space-4);">
+          <div class="ka-control-group">
+            <div class="ka-control-head">
+              <label for="tpl-slider">範例參數滑桿</label>
+              <span class="ka-control-val" id="tpl-val">50%</span>
+            </div>
+            <input type="range" class="ka-range" id="tpl-slider" min="0" max="100" step="10" value="50">
+          </div>
+          <div class="ka-callout ka-callout--tip">
+            <div class="ka-callout__title">擴充提示</div>
+            <p>所有 Canvas／圖表繪圖必讀 <code>InvestPrefs.getPalette()</code> 並透過 <code>prefs.onChange(draw)</code> 同步淺色／深色與市場紅綠配色。</p>
           </div>
         </div>
 
-        <div class="split-layout">
-          <div class="panel">
-            <div class="control-group">
-              <div class="control-label">
-                <span>範例參數滑桿</span>
-                <span class="control-val" id="tpl-val">50%</span>
-              </div>
-              <input type="range" id="tpl-slider" min="0" max="100" value="50">
-            </div>
-            <div class="btn-row">
-              <button type="button" class="btn btn-primary" id="tpl-play">播放動畫</button>
-              <button type="button" class="btn" id="tpl-reset">重設</button>
-            </div>
-          </div>
-
-          <div class="stage-panel">
-            <div class="stage-header">
-              <h3 class="stage-title">互動視覺化畫布</h3>
-            </div>
-            <div class="canvas-wrap">
+        <div>
+          <div id="tpl-playback"></div>
+          <div class="ka-stage">
+            <div class="ka-canvas-wrap">
               <canvas id="tpl-canvas" aria-label="互動視覺化畫布範例"></canvas>
             </div>
           </div>
@@ -90,7 +86,7 @@
       var slider = document.getElementById('tpl-slider');
       var valEl = document.getElementById('tpl-val');
       var canvas = document.getElementById('tpl-canvas');
-      var playing = false;
+      var playbackCtrl = null;
 
       function draw() {
         var info = prefs.setupHiDPICanvas(canvas, 240);
@@ -114,33 +110,36 @@
       }
 
       slider.addEventListener('input', function () {
-        valEl.textContent = slider.value + '%';
-        draw();
+        var val = Number(slider.value);
+        valEl.textContent = val + '%';
+        if (playbackCtrl) {
+          playbackCtrl.pause();
+          playbackCtrl.goTo(Math.round(val / 10), 'slider');
+        } else {
+          draw();
+        }
       });
 
-      document.getElementById('tpl-play').addEventListener('click', function () {
-        playing = !playing;
-        this.textContent = playing ? '暫停' : '播放動畫';
-      });
-      document.getElementById('tpl-reset').addEventListener('click', function () {
-        playing = false;
-        document.getElementById('tpl-play').textContent = '播放動畫';
-        slider.value = 50;
-        valEl.textContent = '50%';
+      if (window.KA && typeof window.KA.createPlaybackController === 'function') {
+        playbackCtrl = window.KA.createPlaybackController({
+          container: '#tpl-playback',
+          stepCount: 11,
+          intervalMs: 700,
+          autoInit: false,
+          onStep: function (idx) {
+            var next = idx * 10;
+            slider.value = String(next);
+            valEl.textContent = next + '%';
+            draw();
+          }
+        });
+        playbackCtrl.goTo(5, 'init');
+      } else {
         draw();
-      });
-
-      setInterval(function () {
-        if (!playing) return;
-        var next = (Number(slider.value) + 2) % 101;
-        slider.value = next;
-        valEl.textContent = next + '%';
-        draw();
-      }, 60);
+      }
 
       prefs.onChange(draw);
       window.addEventListener('resize', draw);
-      draw();
     })();
   </script>
 </body>

@@ -93,38 +93,38 @@
             <h2>策略損益曲線 × Black-Scholes 時間價值動畫</h2>
             <p class="section-desc">虛線為「到期日最終損益折線」，實線為「當下 T+0 理論損益曲線」。按下「播放時間流逝（60 天 → 0 天）」，親眼看見時間價值（Time Value）如何隨著逼近到期日而加速蒸發、使實線逐步塌陷貼合虛線！</p>
           </div>
-          <div class="seg-group" id="opt-market-btns">
-            <button type="button" class="seg-btn active" data-m="us">美股選擇權（100 股/口，K=100）</button>
-            <button type="button" class="seg-btn" data-m="txo">台指選擇權 TXO（NT$50/點，K=22,000）</button>
+          <div class="seg-group" id="opt-market-btns" role="group" aria-label="選擇權市場基準切換">
+            <button type="button" class="seg-btn active" data-m="us" aria-pressed="true">美股選擇權（100 股/口，K=100）</button>
+            <button type="button" class="seg-btn" data-m="txo" aria-pressed="false">台指選擇權 TXO（NT$50/點，K=22,000）</button>
           </div>
         </div>
 
-        <div class="seg-group" id="opt-strategy-btns" style="margin-bottom: 18px;">
-          <button type="button" class="seg-btn active" data-st="buy_call">買進買權 Buy Call</button>
-          <button type="button" class="seg-btn" data-st="buy_put">買進賣權 Buy Put</button>
-          <button type="button" class="seg-btn" data-st="sell_call">賣出買權 Sell Call</button>
-          <button type="button" class="seg-btn" data-st="sell_put">賣出賣權 Sell Put</button>
-          <button type="button" class="seg-btn" data-st="covered_call">掩護性買權 Covered Call</button>
-          <button type="button" class="seg-btn" data-st="bull_call_spread">多頭價差 Bull Call Spread</button>
-          <button type="button" class="seg-btn" data-st="long_straddle">買進跨式 Long Straddle</button>
+        <div class="seg-group" id="opt-strategy-btns" role="group" aria-label="選擇權四種基礎策略切換" style="margin-bottom: 18px;">
+          <button type="button" class="seg-btn active" data-st="buy_call" aria-pressed="true">買進買權 Buy Call</button>
+          <button type="button" class="seg-btn" data-st="buy_put" aria-pressed="false">買進賣權 Buy Put</button>
+          <button type="button" class="seg-btn" data-st="sell_call" aria-pressed="false">賣出買權 Sell Call</button>
+          <button type="button" class="seg-btn" data-st="sell_put" aria-pressed="false">賣出賣權 Sell Put</button>
+          <button type="button" class="seg-btn" data-st="covered_call" aria-pressed="false">掩護性買權 Covered Call</button>
+          <button type="button" class="seg-btn" data-st="bull_call_spread" aria-pressed="false">多頭價差 Bull Call Spread</button>
+          <button type="button" class="seg-btn" data-st="long_straddle" aria-pressed="false">買進跨式 Long Straddle</button>
         </div>
 
         <div class="split-layout">
           <div class="panel">
             <div class="control-group">
-              <div class="control-label"><span>標的現價（Spot Price S）</span><span class="control-val" id="o-s-val">100</span></div>
+              <div class="control-label"><label for="o-s">標的現價（Spot Price S）</label><span class="control-val" id="o-s-val">100</span></div>
               <input type="range" id="o-s" min="70" max="130" step="0.5" value="100">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>履約價（Strike K）</span><span class="control-val" id="o-k-val">100</span></div>
+              <div class="control-label"><label for="o-k">履約價（Strike K）</label><span class="control-val" id="o-k-val">100</span></div>
               <input type="range" id="o-k" min="80" max="120" step="1" value="100">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>距離到期天數（DTE）</span><span class="control-val" id="o-dte-val">60 天</span></div>
+              <div class="control-label"><label for="o-dte">距離到期天數（DTE）</label><span class="control-val" id="o-dte-val">60 天</span></div>
               <input type="range" id="o-dte" min="0" max="60" step="1" value="60">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>隱含波動率（IV）</span><span class="control-val" id="o-iv-val">24%</span></div>
+              <div class="control-label"><label for="o-iv">隱含波動率（IV）</label><span class="control-val" id="o-iv-val">24%</span></div>
               <input type="range" id="o-iv" min="10" max="80" step="1" value="24">
             </div>
 
@@ -605,8 +605,8 @@
         if (!btn) return;
         if (decayAnim) { window.cancelAnimationFrame(decayAnim); decayAnim = null; }
         var btns = document.querySelectorAll('#opt-market-btns .seg-btn');
-        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-        btn.classList.add('active');
+        for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); btns[i].setAttribute('aria-pressed', 'false'); }
+        btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true');
         marketMode = btn.getAttribute('data-m');
         applyMarketRanges(true);
         updateView();
@@ -616,8 +616,8 @@
         var btn = ev.target.closest('[data-st]');
         if (!btn) return;
         var btns = document.querySelectorAll('#opt-strategy-btns .seg-btn');
-        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-        btn.classList.add('active');
+        for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); btns[i].setAttribute('aria-pressed', 'false'); }
+        btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true');
         strategyId = btn.getAttribute('data-st');
         updateView();
       });

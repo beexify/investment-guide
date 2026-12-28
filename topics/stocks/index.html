@@ -166,37 +166,37 @@
             <h2>複利雪球與股利再投入（DRIP）模擬器</h2>
             <p class="section-desc">比較「股利再投入（指數型成長）」、「只領股利不投入（錯失股利複利）」與「持有純現金被通膨侵蝕（未計利息）」三條軌跡在 10–30 年後的驚人差距。</p>
           </div>
-          <div class="seg-group" id="comp-presets">
-            <button type="button" class="seg-btn active" data-preset="0050">台股 0050 情境（8% / 殖利率 3.5%）</button>
-            <button type="button" class="seg-btn" data-preset="spy">美股 SPY 情境（9.5% / 殖利率 1.5%）</button>
-            <button type="button" class="seg-btn" data-preset="div">高股息存股（6.5% / 殖利率 5.5%）</button>
+          <div class="seg-group" id="comp-presets" role="group" aria-label="複利試算預設情境">
+            <button type="button" class="seg-btn active" data-preset="0050" aria-pressed="true">台股 0050 情境（8% / 殖利率 3.5%）</button>
+            <button type="button" class="seg-btn" data-preset="spy" aria-pressed="false">美股 SPY 情境（9.5% / 殖利率 1.5%）</button>
+            <button type="button" class="seg-btn" data-preset="div" aria-pressed="false">高股息存股（6.5% / 殖利率 5.5%）</button>
           </div>
         </div>
 
         <div class="split-layout">
           <div class="panel">
             <div class="control-group">
-              <div class="control-label"><span>初始單筆本金</span><span class="control-val" id="c-principal-val">NT$300,000</span></div>
+              <div class="control-label"><label for="c-principal">初始單筆本金</label><span class="control-val" id="c-principal-val">NT$300,000</span></div>
               <input type="range" id="c-principal" min="0" max="2000000" step="50000" value="300000">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>每月定期定額</span><span class="control-val" id="c-monthly-val">NT$15,000</span></div>
+              <div class="control-label"><label for="c-monthly">每月定期定額</label><span class="control-val" id="c-monthly-val">NT$15,000</span></div>
               <input type="range" id="c-monthly" min="0" max="60000" step="1000" value="15000">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>總年化報酬率（含股利）</span><span class="control-val" id="c-rate-val">8.0%</span></div>
+              <div class="control-label"><label for="c-rate">總年化報酬率（含股利）</label><span class="control-val" id="c-rate-val">8.0%</span></div>
               <input type="range" id="c-rate" min="0" max="15" step="0.5" value="8">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>其中現金殖利率</span><span class="control-val" id="c-div-val">3.5%</span></div>
+              <div class="control-label"><label for="c-div">其中現金殖利率</label><span class="control-val" id="c-div-val">3.5%</span></div>
               <input type="range" id="c-div" min="0" max="8" step="0.5" value="3.5">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>投資年數</span><span class="control-val" id="c-years-val">20 年</span></div>
+              <div class="control-label"><label for="c-years">投資年數</label><span class="control-val" id="c-years-val">20 年</span></div>
               <input type="range" id="c-years" min="3" max="30" step="1" value="20">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>年均通貨膨脹率</span><span class="control-val" id="c-inf-val">2.5%</span></div>
+              <div class="control-label"><label for="c-inf">年均通貨膨脹率</label><span class="control-val" id="c-inf-val">2.5%</span></div>
               <input type="range" id="c-inf" min="0" max="6" step="0.5" value="2.5">
             </div>
             <div class="btn-row" style="margin-top: 14px;">
@@ -211,7 +211,7 @@
                 <span class="legend-item"><span class="legend-dot" style="background: var(--accent)"></span>股利再投入（DRIP）</span>
                 <span class="legend-item"><span class="legend-dot" style="background: var(--gold)"></span>領息不投入</span>
                 <span class="legend-item"><span class="legend-dot" style="background: var(--muted)"></span>累積投入本金</span>
-                <span class="legend-item"><span class="legend-dot" style="background: var(--down)"></span>純現金通膨後購買力</span>
+                <span class="legend-item"><span class="legend-dot" style="background: var(--ka-chart-4)"></span>純現金通膨後購買力</span>
               </div>
             </div>
             <div class="canvas-wrap">
@@ -251,29 +251,29 @@
             <h2>EPS × 本益比（P/E）估值天平</h2>
             <p class="section-desc">股價 ＝ 每股盈餘（EPS）× 本益比（P/E）。當企業獲利成長同時市場情緒上修本益比，會出現「戴維斯雙擊」暴漲；反之若獲利下滑且估值下修，則是「戴維斯雙殺」。</p>
           </div>
-          <div class="seg-group" id="val-presets">
-            <button type="button" class="seg-btn active" data-val="double-win">戴維斯雙擊（成長 + 估值擴張）</button>
-            <button type="button" class="seg-btn" data-val="double-kill">戴維斯雙殺（衰退 + 估值壓縮）</button>
-            <button type="button" class="seg-btn" data-val="steady">獲利穩健・估值中性</button>
+          <div class="seg-group" id="val-presets" role="group" aria-label="戴維斯雙擊與雙殺預設情境">
+            <button type="button" class="seg-btn active" data-val="double-win" aria-pressed="true">戴維斯雙擊（成長 + 估值擴張）</button>
+            <button type="button" class="seg-btn" data-val="double-kill" aria-pressed="false">戴維斯雙殺（衰退 + 估值壓縮）</button>
+            <button type="button" class="seg-btn" data-val="steady" aria-pressed="false">獲利穩健・估值中性</button>
           </div>
         </div>
 
         <div class="split-layout">
           <div class="panel">
             <div class="control-group">
-              <div class="control-label"><span>目前每股盈餘（EPS）</span><span class="control-val" id="v-eps-val">10.0 元</span></div>
+              <div class="control-label"><label for="v-eps">目前每股盈餘（EPS）</label><span class="control-val" id="v-eps-val">10.0 元</span></div>
               <input type="range" id="v-eps" min="2" max="40" step="1" value="10">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>未來 3 年 EPS 年複合成長率</span><span class="control-val" id="v-growth-val">+18%</span></div>
+              <div class="control-label"><label for="v-growth">未來 3 年 EPS 年複合成長率</label><span class="control-val" id="v-growth-val">+18%</span></div>
               <input type="range" id="v-growth" min="-20" max="35" step="1" value="18">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>目前市場本益比（P/E）</span><span class="control-val" id="v-pe1-val">15 倍</span></div>
+              <div class="control-label"><label for="v-pe1">目前市場本益比（P/E）</label><span class="control-val" id="v-pe1-val">15 倍</span></div>
               <input type="range" id="v-pe1" min="8" max="45" step="1" value="15">
             </div>
             <div class="control-group">
-              <div class="control-label"><span>3 年後預期本益比（P/E）</span><span class="control-val" id="v-pe2-val">24 倍</span></div>
+              <div class="control-label"><label for="v-pe2">3 年後預期本益比（P/E）</label><span class="control-val" id="v-pe2-val">24 倍</span></div>
               <input type="range" id="v-pe2" min="8" max="45" step="1" value="24">
             </div>
             <div class="callout" id="v-verdict-box">
@@ -789,7 +789,7 @@
           ctx.restore();
         }
 
-        strokeSeries(sCash, pal.down, 2, [4, 4]);
+        strokeSeries(sCash, (pal.charts && pal.charts[3]) || pal.danger, 2, [4, 4]);
         strokeSeries(sContrib, pal.muted, 2, [6, 4]);
         strokeSeries(sNoDrip, pal.gold, 2.4);
         strokeSeries(sDrip, pal.accent, 3.2);
@@ -819,8 +819,8 @@
         var btn = ev.target.closest('[data-preset]');
         if (!btn) return;
         var btns = document.querySelectorAll('#comp-presets .seg-btn');
-        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-        btn.classList.add('active');
+        for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); btns[i].setAttribute('aria-pressed', 'false'); }
+        btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true');
         var p = btn.getAttribute('data-preset');
         if (p === '0050') { cIds.rate.value = 8; cIds.div.value = 3.5; }
         else if (p === 'spy') { cIds.rate.value = 9.5; cIds.div.value = 1.5; }
@@ -945,8 +945,8 @@
         var btn = ev.target.closest('[data-val]');
         if (!btn) return;
         var btns = document.querySelectorAll('#val-presets .seg-btn');
-        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-        btn.classList.add('active');
+        for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); btns[i].setAttribute('aria-pressed', 'false'); }
+        btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true');
         var v = btn.getAttribute('data-val');
         if (v === 'double-win') { vIds.growth.value = 18; vIds.pe1.value = 15; vIds.pe2.value = 24; }
         else if (v === 'double-kill') { vIds.growth.value = -12; vIds.pe1.value = 28; vIds.pe2.value = 13; }

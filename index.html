@@ -164,23 +164,40 @@
   <div id="ka-header-mount"></div>
 
   <main>
-    <!-- Hero Section with Live Interactive Spectrum -->
-    <section class="ka-hero">
+    <!-- Single-Column Centered Catalog Hero -->
+    <section class="ka-hero ka-hero--center">
       <div class="ka-container">
         <span class="ka-eyebrow">Interactive Investment Research Lab</span>
         <h1>看懂金融工具的動態本質：從現貨複利到槓桿避險</h1>
         <p class="ka-lead">
           每一項投資工具都有獨特的「風險報酬幾何形狀」。點擊下方光譜上的任一工具節點，或切換總經情境，直接觀察<strong>股票、債券、期貨、選擇權</strong>如何對市場變動做出完全不同的動態反應。
         </p>
+        <div class="ka-hero__actions">
+          <a class="ka-btn ka-btn--primary" href="#spectrum-section">探索動態光譜 →</a>
+          <a class="ka-btn" href="#catalog-section">瀏覽主題目錄</a>
+        </div>
+      </div>
+    </section>
 
-        <div class="hero-grid">
+    <div id="invest-market-bar-mount"></div>
+
+    <!-- Interactive Spectrum Section -->
+    <section class="module-section" id="spectrum-section">
+      <div class="container">
+        <div class="hero-grid" style="margin-top: 0;">
           <div class="stage-panel">
             <div class="stage-header">
-              <h2 class="stage-title">四大資產風險 × 報酬動態光譜（點擊節點切換焦點）</h2>
+              <h2 class="stage-title">四大資產風險 × 報酬動態光譜（點擊節點或下方按鈕切換）</h2>
               <div class="legend-inline">
                 <span class="legend-item"><span class="legend-dot" style="background: var(--accent)"></span>低槓桿／固定收益</span>
                 <span class="legend-item"><span class="legend-dot" style="background: var(--gold)"></span>高槓桿／非線性</span>
               </div>
+            </div>
+            <div class="seg-group" id="hero-asset-btns" role="group" aria-label="切換檢視投資工具" style="margin-bottom: 12px;">
+              <button type="button" class="seg-btn active" data-asset="stocks" aria-pressed="true">股票</button>
+              <button type="button" class="seg-btn" data-asset="bonds" aria-pressed="false">債券</button>
+              <button type="button" class="seg-btn" data-asset="futures" aria-pressed="false">期貨</button>
+              <button type="button" class="seg-btn" data-asset="options" aria-pressed="false">選擇權</button>
             </div>
             <div class="canvas-wrap">
               <canvas id="spectrum-canvas" aria-label="四大投資工具風險報酬動態光譜"></canvas>
@@ -188,10 +205,10 @@
             <div class="scenario-bar">
               <span class="scenario-label">一鍵情境示意反應：</span>
               <div class="seg-group" id="hero-scenario-btns" role="group" aria-label="快速總經情境">
-                <button type="button" class="seg-btn active" data-scene="base">基準常態</button>
-                <button type="button" class="seg-btn" data-scene="hike">央行突然升息 +1 個百分點</button>
-                <button type="button" class="seg-btn" data-scene="bull">多頭牛市 +15%</button>
-                <button type="button" class="seg-btn" data-scene="crash">黑天鵝急跌 -20%</button>
+                <button type="button" class="seg-btn active" data-scene="base" aria-pressed="true">基準常態</button>
+                <button type="button" class="seg-btn" data-scene="hike" aria-pressed="false">央行突然升息 +1 個百分點</button>
+                <button type="button" class="seg-btn" data-scene="bull" aria-pressed="false">多頭牛市 +15%</button>
+                <button type="button" class="seg-btn" data-scene="crash" aria-pressed="false">黑天鵝急跌 -20%</button>
               </div>
             </div>
           </div>
@@ -242,10 +259,8 @@
       </div>
     </section>
 
-    <div id="invest-market-bar-mount"></div>
-
     <!-- Dynamic Topic Directory (Driven by shared/topics.js) -->
-    <section class="module-section">
+    <section class="module-section" id="catalog-section">
       <div class="container">
         <div class="section-header">
           <div>
@@ -321,6 +336,7 @@
     </section>
   </main>
 
+  <div id="ka-pager-mount"></div>
   <div id="ka-footer-mount"></div>
 
   <script src="./shared/topics.js"></script>
@@ -422,7 +438,9 @@
         });
         var btns = document.querySelectorAll('#hero-scenario-btns .seg-btn');
         for (var i = 0; i < btns.length; i++) {
-          btns[i].classList.toggle('active', btns[i].getAttribute('data-scene') === scene);
+          var isScMatch = btns[i].getAttribute('data-scene') === scene;
+          btns[i].classList.toggle('active', isScMatch);
+          btns[i].setAttribute('aria-pressed', isScMatch ? 'true' : 'false');
         }
         updatePreviewPanel();
       }
@@ -447,6 +465,12 @@
         document.getElementById('pv-us').textContent = topic.examples.us;
         document.getElementById('pv-cta').href = './' + topic.path;
         document.getElementById('pv-cta').textContent = '進入「' + topic.shortTitle + '」完整互動分頁 →';
+        var assetBtns = document.querySelectorAll('#hero-asset-btns [data-asset]');
+        for (var a = 0; a < assetBtns.length; a++) {
+          var isAssetMatch = assetBtns[a].getAttribute('data-asset') === selectedAssetId;
+          assetBtns[a].classList.toggle('active', isAssetMatch);
+          assetBtns[a].setAttribute('aria-pressed', isAssetMatch ? 'true' : 'false');
+        }
       }
 
       function drawSpectrum() {
@@ -691,6 +715,14 @@
         spectrumCanvas.style.cursor = hit ? 'pointer' : 'default';
       });
 
+      document.getElementById('hero-asset-btns').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('[data-asset]');
+        if (!btn) return;
+        selectedAssetId = btn.getAttribute('data-asset');
+        updatePreviewPanel();
+        if (prefs.prefersReducedMotion()) { drawSpectrum(); drawSparkline(); }
+      });
+
       document.getElementById('hero-scenario-btns').addEventListener('click', function (ev) {
         var btn = ev.target.closest('[data-scene]');
         if (!btn) return;
@@ -702,8 +734,9 @@
       function renderFilterBar() {
         var bar = document.getElementById('topic-filter-bar');
         bar.innerHTML = catalog.categories.map(function (cat) {
-          var cls = 'seg-btn' + (cat.id === activeFilter ? ' active' : '');
-          return '<button type="button" class="' + cls + '" data-cat="' + cat.id + '">' + cat.label + '</button>';
+          var isActive = cat.id === activeFilter;
+          var cls = 'seg-btn' + (isActive ? ' active' : '');
+          return '<button type="button" class="' + cls + '" data-cat="' + cat.id + '" aria-pressed="' + (isActive ? 'true' : 'false') + '">' + cat.label + '</button>';
         }).join('');
       }
 

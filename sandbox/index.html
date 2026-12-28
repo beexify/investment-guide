@@ -157,18 +157,18 @@
             <h2>五大總經劇本：同本金 60 天資金實戰比較</h2>
             <p class="section-desc">假設將相同本金分別投入「1x 現貨股票」、「5x 槓桿做多期貨（含 25% 風險指標強制平倉／斷頭機制）」、「60 天價平選擇權（全額投入權利金，Black-Scholes 逐日計價）」與「20 年長天期美債」，觀察劇本推進 60 天後的結局差異。</p>
           </div>
-          <div class="seg-group" id="sb-cap-btns">
-            <button type="button" class="seg-btn active" data-cap="300000" data-cur="TWD">投入 NT$300,000</button>
-            <button type="button" class="seg-btn" data-cap="10000" data-cur="USD">投入 US$10,000</button>
+          <div class="seg-group" id="sb-cap-btns" role="group" aria-label="模擬投入本金與幣別">
+            <button type="button" class="seg-btn active" data-cap="300000" data-cur="TWD" aria-pressed="true">投入 NT$300,000</button>
+            <button type="button" class="seg-btn" data-cap="10000" data-cur="USD" aria-pressed="false">投入 US$10,000</button>
           </div>
         </div>
 
-        <div class="seg-group" id="sb-scene-btns" style="margin-bottom: 16px;">
-          <button type="button" class="seg-btn active" data-sc="bull">1. 溫和長多牛市（股市 +18%）</button>
-          <button type="button" class="seg-btn" data-sc="rate_hike">2. 央行暴力升息（利率 +2.0 個百分點）</button>
-          <button type="button" class="seg-btn" data-sc="crash">3. 黑天鵝閃崩（股市 -25%）</button>
-          <button type="button" class="seg-btn" data-sc="sideways">4. 區間震盪 60 天（股市 0%）</button>
-          <button type="button" class="seg-btn" data-sc="recession_cut">5. 景氣衰退啟動降息（利率 -1.5 個百分點）</button>
+        <div class="seg-group" id="sb-scene-btns" role="group" aria-label="總經壓力測試劇本" style="margin-bottom: 16px;">
+          <button type="button" class="seg-btn active" data-sc="bull" aria-pressed="true">1. 溫和長多牛市（股市 +18%）</button>
+          <button type="button" class="seg-btn" data-sc="rate_hike" aria-pressed="false">2. 央行暴力升息（利率 +2.0 個百分點）</button>
+          <button type="button" class="seg-btn" data-sc="crash" aria-pressed="false">3. 黑天鵝閃崩（股市 -25%）</button>
+          <button type="button" class="seg-btn" data-sc="sideways" aria-pressed="false">4. 區間震盪 60 天（股市 0%）</button>
+          <button type="button" class="seg-btn" data-sc="recession_cut" aria-pressed="false">5. 景氣衰退啟動降息（利率 -1.5 個百分點）</button>
         </div>
 
         <div class="stage-panel">
@@ -178,9 +178,9 @@
               <p class="muted-text" id="sb-scene-sub" style="margin:2px 0 0; font-size:0.84rem;">—</p>
             </div>
             <div class="btn-row">
-              <div class="seg-group" id="sb-opt-btns">
-                <button type="button" class="seg-btn active" data-opt="call">選擇權腳位：Buy Call</button>
-                <button type="button" class="seg-btn" data-opt="put">選擇權腳位：Buy Put</button>
+              <div class="seg-group" id="sb-opt-btns" role="group" aria-label="選擇權策略腳位">
+                <button type="button" class="seg-btn active" data-opt="call" aria-pressed="true">選擇權腳位：Buy Call</button>
+                <button type="button" class="seg-btn" data-opt="put" aria-pressed="false">選擇權腳位：Buy Put</button>
               </div>
               <button type="button" class="btn btn-primary" id="sb-play-btn">播放 60 天模擬</button>
             </div>
@@ -188,7 +188,7 @@
 
           <div class="control-group" style="margin-bottom: 14px;">
             <div class="control-label">
-              <span>時間軸進度（手動拖曳或按播放）</span>
+              <label for="sb-day-slider">時間軸進度（手動拖曳或按播放）</label>
               <span class="control-val" id="sb-day-val">第 60 / 60 天</span>
             </div>
             <input type="range" id="sb-day-slider" min="0" max="60" step="1" value="60">
@@ -217,15 +217,15 @@
         <div class="panel" style="margin-bottom: 18px;">
           <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px;">
             <div class="control-group" style="margin-bottom:0;">
-              <div class="control-label"><span>預期持有週期</span><span class="control-val" id="fit-h-val">中長期（3–10 年）</span></div>
+              <div class="control-label"><label for="fit-h">預期持有週期</label><span class="control-val" id="fit-h-val">中長期（3–10 年）</span></div>
               <input type="range" id="fit-h" min="1" max="5" step="1" value="4">
             </div>
             <div class="control-group" style="margin-bottom:0;">
-              <div class="control-label"><span>可承受單筆波動風險</span><span class="control-val" id="fit-r-val">中等（約 -20%）</span></div>
+              <div class="control-label"><label for="fit-r">可承受單筆波動風險</label><span class="control-val" id="fit-r-val">中等（約 -20%）</span></div>
               <input type="range" id="fit-r" min="1" max="5" step="1" value="3">
             </div>
             <div class="control-group" style="margin-bottom:0;">
-              <div class="control-label"><span>每週可盯盤與研究時間</span><span class="control-val" id="fit-t-val">適中（每週 1–3 小時）</span></div>
+              <div class="control-label"><label for="fit-t">每週可盯盤與研究時間</label><span class="control-val" id="fit-t-val">適中（每週 1–3 小時）</span></div>
               <input type="range" id="fit-t" min="1" max="5" step="1" value="3">
             </div>
           </div>
@@ -420,10 +420,10 @@
 
         var series = currentSim.series;
         var tracks = [
-          { key: 'stocks', name: '1x 現貨股票', color: pal.accent, data: series.stocks },
+          { key: 'stocks', name: '1x 現貨股票', color: (pal.charts && pal.charts[0]) || pal.accent, data: series.stocks },
           { key: 'bonds', name: '20Y 長天期美債', color: (pal.charts && pal.charts[1]) || pal.info, data: series.bonds },
-          { key: 'futures', name: '5x 槓桿期貨', color: pal.up, data: series.futures },
-          { key: 'options', name: '選擇權（' + (sbOptMode === 'call' ? 'Buy Call' : 'Buy Put') + '）', color: pal.gold, data: series.options }
+          { key: 'futures', name: '5x 槓桿期貨', color: (pal.charts && pal.charts[3]) || pal.danger, data: series.futures },
+          { key: 'options', name: '選擇權（' + (sbOptMode === 'call' ? 'Buy Call' : 'Buy Put') + '）', color: (pal.charts && pal.charts[2]) || pal.gold, data: series.options }
         ];
 
         var minV = Infinity, maxV = -Infinity;
@@ -535,8 +535,8 @@
         var btn = ev.target.closest('[data-cap]');
         if (!btn) return;
         var btns = document.querySelectorAll('#sb-cap-btns .seg-btn');
-        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-        btn.classList.add('active');
+        for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); btns[i].setAttribute('aria-pressed', 'false'); }
+        btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true');
         sbCapital = Number(btn.getAttribute('data-cap'));
         sbCurrency = btn.getAttribute('data-cur');
         recalcScenario();
@@ -547,8 +547,8 @@
         if (!btn) return;
         if (sbAnim) { window.cancelAnimationFrame(sbAnim); sbAnim = null; playBtn.textContent = '播放 60 天模擬'; }
         var btns = document.querySelectorAll('#sb-scene-btns .seg-btn');
-        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-        btn.classList.add('active');
+        for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); btns[i].setAttribute('aria-pressed', 'false'); }
+        btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true');
         sbScenario = btn.getAttribute('data-sc');
         daySlider.value = 60;
         recalcScenario();
@@ -558,8 +558,8 @@
         var btn = ev.target.closest('[data-opt]');
         if (!btn) return;
         var btns = document.querySelectorAll('#sb-opt-btns .seg-btn');
-        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-        btn.classList.add('active');
+        for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); btns[i].setAttribute('aria-pressed', 'false'); }
+        btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true');
         sbOptMode = btn.getAttribute('data-opt');
         recalcScenario();
       });

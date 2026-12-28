@@ -60,15 +60,19 @@
 [data-market='tw'] {
   --up: var(--tw-up);
   --up-soft: var(--tw-up-soft);
+  --up-fg: var(--ka-danger-fg);
   --down: var(--tw-down);
   --down-soft: var(--tw-down-soft);
+  --down-fg: var(--ka-ok-fg);
 }
 
 [data-market='us'] {
   --up: var(--tw-down);
   --up-soft: var(--tw-down-soft);
+  --up-fg: var(--ka-ok-fg);
   --down: var(--tw-up);
   --down-soft: var(--tw-up-soft);
+  --down-fg: var(--ka-danger-fg);
 }
 
 /* Shared Numeric & Financial Utility Classes */
@@ -290,8 +294,13 @@
   border-radius: 999px;
   background: var(--surface-subtle);
   border: 1px solid var(--border);
-  outline: none;
   cursor: pointer;
+}
+
+.panel input[type='range']:focus-visible,
+.module-section input[type='range']:focus-visible {
+  outline: 2px solid var(--ka-accent);
+  outline-offset: 3px;
 }
 
 .panel input[type='range']::-webkit-slider-thumb,
@@ -378,7 +387,7 @@
 
 .btn-up:hover {
   background: var(--up);
-  color: var(--accent-fg);
+  color: var(--up-fg);
 }
 
 .btn-down {
@@ -389,7 +398,7 @@
 
 .btn-down:hover {
   background: var(--down);
-  color: var(--accent-fg);
+  color: var(--down-fg);
 }
 
 .btn-sm {
