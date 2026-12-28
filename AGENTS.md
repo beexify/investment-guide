@@ -10,6 +10,6 @@
 
 ## 新增主題 SOP（3 步驟）
 
-1. 複製 `topics/_template/index.html` 至 `topics/<new-slug>/index.html`（引入 `framework.css`、`../../shared/invest.css`、`../../shared/topics.js`、`../../site.config.js`、`registry.js`、`ka.js`、`../../shared/prefs.js`；設定 `<html lang="zh-Hant" data-ka-accent="emerald">` 與 `<body data-ka-base="../.." data-ka-page="<new-slug>">`）。
+1. 複製 `topics/_template/index.html` 至 `topics/<new-slug>/index.html`（引入 `framework.css`、`../../shared/invest.css`、`../../shared/topics.js`、`../../site.config.js`、`registry.js`、`ka.js`、`../../shared/prefs.js`（視需要引入 `../../shared/finance-math.js`）；設定 `<html lang="zh-Hant" data-ka-accent="emerald">` 與 `<body data-ka-base="../.." data-ka-page="<new-slug>">`）。
 2. 於 [`shared/topics.js`](./shared/topics.js) 將新主題設為 `status: 'live'` 並補齊 `metrics` 六維分數；首頁地圖、導覽選單／上下頁與比較沙盒雷達圖即會自動同步。
 3. 同步更新總站 `beexify.github.io/framework/v1/registry.js` 的 `topicCount` 與 `updatedAt`，並於 `beexify.github.io` 執行 `node scripts/validate.mjs` 確認全數 `PASS`。
