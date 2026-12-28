@@ -677,7 +677,7 @@
         currentRates.forEach(function (val, i) { ctx.lineTo(xOf(i), yOf(val)); });
         ctx.lineTo(xOf(TENORS.length - 1), yOf(rMin));
         ctx.closePath();
-        ctx.fillStyle = isInverted ? pal.dangerSoft || 'rgba(201,59,59,0.12)' : pal.accentSoft;
+        ctx.fillStyle = isInverted ? pal.dangerSoft : pal.accentSoft;
         ctx.fill();
 
         // Smooth spline curve

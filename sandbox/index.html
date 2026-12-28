@@ -263,17 +263,14 @@
       var selectedRadarIds = {};
       radarTopics.forEach(function (t) { selectedRadarIds[t.id] = true; });
 
-      var ASSET_COLORS = ['#0F5C4D', '#3D7A9E', '#B47B2B', '#C93B3B', '#6B5B95', '#2A8C82'];
-
       function renderRadarControls() {
         var box = document.getElementById('radar-checks');
         box.innerHTML = radarTopics.map(function (t, idx) {
-          var col = ASSET_COLORS[idx % ASSET_COLORS.length];
           var chk = selectedRadarIds[t.id] ? 'checked' : '';
           return (
             '<label class="check-pill">' +
               '<input type="checkbox" data-tid="' + t.id + '" ' + chk + '>' +
-              '<span class="legend-dot" style="background:' + col + '"></span>' +
+              '<span class="legend-dot" style="background:var(--ka-chart-' + ((idx % 6) + 1) + ')"></span>' +
               '<span>' + t.shortTitle + '</span>' +
             '</label>'
           );
@@ -358,9 +355,10 @@
         });
 
         // Asset polygons
+        var seriesColors = (pal.charts && pal.charts.length) ? pal.charts : [pal.accent, pal.info, pal.gold, pal.danger];
         radarTopics.forEach(function (t, idx) {
           if (!selectedRadarIds[t.id]) return;
-          var col = ASSET_COLORS[idx % ASSET_COLORS.length];
+          var col = seriesColors[idx % seriesColors.length];
           ctx.beginPath();
           axes.forEach(function (ax, i) {
             var val = t.metrics[ax.key] || 3;
@@ -371,8 +369,11 @@
             if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
           });
           ctx.closePath();
-          ctx.fillStyle = col + '26';
+          ctx.save();
+          ctx.globalAlpha = 0.16;
+          ctx.fillStyle = col;
           ctx.fill();
+          ctx.restore();
           ctx.strokeStyle = col;
           ctx.lineWidth = 2.4;
           ctx.stroke();
@@ -420,7 +421,7 @@
         var series = currentSim.series;
         var tracks = [
           { key: 'stocks', name: '1x 現貨股票', color: pal.accent, data: series.stocks },
-          { key: 'bonds', name: '20Y 長天期美債', color: '#3D7A9E', data: series.bonds },
+          { key: 'bonds', name: '20Y 長天期美債', color: (pal.charts && pal.charts[1]) || pal.info, data: series.bonds },
           { key: 'futures', name: '5x 槓桿期貨', color: pal.up, data: series.futures },
           { key: 'options', name: '選擇權（' + (sbOptMode === 'call' ? 'Buy Call' : 'Buy Put') + '）', color: pal.gold, data: series.options }
         ];

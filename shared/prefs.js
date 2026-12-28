@@ -165,43 +165,46 @@
 
   function getPalette() {
     if (typeof document === 'undefined' || !root.getComputedStyle) {
-      return {
-        bg: '#F8F6F1', surface: '#FDFCFA', surfaceSubtle: '#F0EDE6', surfaceElevated: '#FFFFFF',
-        border: '#E2DDD3', ink: '#1D222B', ink2: '#525B6B', muted: '#768091',
-        accent: '#156B52', accentSoft: '#E6F4EF', accentFg: '#FFFFFF',
-        gold: '#B47B2B', goldSoft: 'rgba(180,123,43,0.12)',
-        up: '#C93B3B', upSoft: 'rgba(201,59,59,0.12)',
-        down: '#1B7F5C', downSoft: 'rgba(27,127,92,0.12)',
-        grid: 'rgba(22,25,29,0.08)', axis: 'rgba(22,25,29,0.28)',
-        warn: '#A3610E', danger: '#B93225', dangerSoft: 'rgba(185,50,37,0.12)'
-      };
+      return { charts: [] };
     }
     var kaPal = (root.KA && typeof root.KA.getPalette === 'function') ? root.KA.getPalette() : null;
     var s = root.getComputedStyle(document.documentElement);
-    var v = function (name, fb) { return s.getPropertyValue(name).trim() || fb; };
+    var v = function (name) { return s.getPropertyValue(name).trim(); };
     return {
-      bg: (kaPal && kaPal.canvas) || v('--ka-canvas', '#F8F6F1'),
-      surface: (kaPal && kaPal.surface) || v('--ka-surface', '#FDFCFA'),
-      surfaceSubtle: (kaPal && kaPal.recessed) || v('--ka-recessed', '#F0EDE6'),
-      surfaceElevated: (kaPal && kaPal.elevated) || v('--ka-elevated', '#FFFFFF'),
-      border: (kaPal && kaPal.border) || v('--ka-border', '#E2DDD3'),
-      ink: (kaPal && kaPal.ink) || v('--ka-ink', '#1D222B'),
-      ink2: (kaPal && kaPal.ink2) || v('--ka-ink-2', '#525B6B'),
-      muted: (kaPal && kaPal.muted) || v('--ka-muted', '#768091'),
-      accent: (kaPal && kaPal.accent) || v('--ka-accent', '#156B52'),
-      accentSoft: (kaPal && kaPal.accentSoft) || v('--ka-accent-soft', '#E6F4EF'),
-      accentFg: (kaPal && kaPal.accentFg) || v('--ka-accent-fg', '#FFFFFF'),
-      gold: v('--gold', '#B47B2B'),
-      goldSoft: v('--gold-soft', 'rgba(180,123,43,0.12)'),
-      up: v('--up', '#C93B3B'),
-      upSoft: v('--up-soft', 'rgba(201,59,59,0.12)'),
-      down: v('--down', '#1B7F5C'),
-      downSoft: v('--down-soft', 'rgba(27,127,92,0.12)'),
-      grid: v('--chart-grid', 'rgba(22,25,29,0.08)'),
-      axis: v('--chart-axis', 'rgba(22,25,29,0.28)'),
-      warn: (kaPal && kaPal.warn) || v('--ka-warn', '#A3610E'),
-      danger: (kaPal && kaPal.danger) || v('--ka-danger', '#B93225'),
-      dangerSoft: (kaPal && kaPal.dangerSoft) || v('--danger-soft', 'rgba(185,50,37,0.12)')
+      bg: (kaPal && kaPal.canvas) || v('--ka-canvas'),
+      surface: (kaPal && kaPal.surface) || v('--ka-surface'),
+      surfaceSubtle: (kaPal && kaPal.recessed) || v('--ka-recessed'),
+      surfaceElevated: (kaPal && kaPal.elevated) || v('--ka-elevated'),
+      border: (kaPal && kaPal.border) || v('--ka-border'),
+      ink: (kaPal && kaPal.ink) || v('--ka-ink'),
+      ink2: (kaPal && kaPal.ink2) || v('--ka-ink-2'),
+      muted: (kaPal && kaPal.muted) || v('--ka-muted'),
+      accent: (kaPal && kaPal.accent) || v('--ka-accent'),
+      accentSoft: (kaPal && kaPal.accentSoft) || v('--ka-accent-soft'),
+      accentFg: (kaPal && kaPal.accentFg) || v('--ka-accent-fg'),
+      gold: v('--gold') || (kaPal && kaPal.warn) || v('--ka-warn'),
+      goldSoft: v('--gold-soft') || (kaPal && kaPal.warnSoft) || v('--ka-warn-soft'),
+      up: v('--up') || v('--tw-up') || (kaPal && kaPal.danger) || v('--ka-danger'),
+      upSoft: v('--up-soft') || v('--tw-up-soft') || (kaPal && kaPal.dangerSoft) || v('--ka-danger-soft'),
+      down: v('--down') || v('--tw-down') || (kaPal && kaPal.ok) || v('--ka-ok'),
+      downSoft: v('--down-soft') || v('--tw-down-soft') || (kaPal && kaPal.okSoft) || v('--ka-ok-soft'),
+      grid: v('--chart-grid') || (kaPal && kaPal.gridLine) || v('--ka-grid-line'),
+      axis: v('--chart-axis') || (kaPal && kaPal.gridAxis) || v('--ka-grid-axis'),
+      warn: (kaPal && kaPal.warn) || v('--ka-warn'),
+      danger: (kaPal && kaPal.danger) || v('--ka-danger'),
+      dangerSoft: (kaPal && kaPal.dangerSoft) || v('--ka-danger-soft'),
+      info: (kaPal && kaPal.info) || v('--ka-info'),
+      infoSoft: (kaPal && kaPal.infoSoft) || v('--ka-info-soft'),
+      charts: (kaPal && Array.isArray(kaPal.charts) && kaPal.charts.length)
+        ? kaPal.charts
+        : [
+            v('--ka-chart-1'),
+            v('--ka-chart-2'),
+            v('--ka-chart-3'),
+            v('--ka-chart-4'),
+            v('--ka-chart-5'),
+            v('--ka-chart-6')
+          ]
     };
   }
 

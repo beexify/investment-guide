@@ -15,8 +15,8 @@
   --radius-lg: var(--ka-radius-lg);
   --shadow-sm: var(--ka-shadow-sm);
   --shadow-md: var(--ka-shadow-md);
-  --transition-fast: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --transition-med: 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-fast: var(--ka-duration-fast) var(--ka-ease-standard);
+  --transition-med: var(--ka-duration-slow) var(--ka-ease-standard);
 
   --bg: var(--ka-canvas);
   --surface: var(--ka-surface);
@@ -37,35 +37,22 @@
   --warn-soft: var(--ka-warn-soft);
   --danger: var(--ka-danger);
   --danger-soft: var(--ka-danger-soft);
+  --info: var(--ka-info);
+  --info-soft: var(--ka-info-soft);
 }
 
-/* Financial-Specific Tokens — Light Mode */
-:root,
-[data-theme='light'] {
-  --gold: #B47B2B;
-  --gold-soft: rgba(180, 123, 43, 0.12);
+/* Financial-Specific Token Bridges (mapped to Knowledge Atlas --ka-* tokens) */
+:root {
+  --gold: var(--ka-warn);
+  --gold-soft: var(--ka-warn-soft);
 
-  --chart-grid: rgba(22, 25, 29, 0.08);
-  --chart-axis: rgba(22, 25, 29, 0.28);
+  --chart-grid: var(--ka-grid-line);
+  --chart-axis: var(--ka-grid-axis);
 
-  --tw-up: #C93B3B;
-  --tw-up-soft: rgba(201, 59, 59, 0.12);
-  --tw-down: #1B7F5C;
-  --tw-down-soft: rgba(27, 127, 92, 0.12);
-}
-
-/* Financial-Specific Tokens — Dark Mode */
-[data-theme='dark'] {
-  --gold: #D4A14A;
-  --gold-soft: rgba(212, 161, 74, 0.16);
-
-  --chart-grid: rgba(240, 238, 233, 0.08);
-  --chart-axis: rgba(240, 238, 233, 0.28);
-
-  --tw-up: #E85D5D;
-  --tw-up-soft: rgba(232, 93, 93, 0.16);
-  --tw-down: #32B383;
-  --tw-down-soft: rgba(50, 179, 131, 0.16);
+  --tw-up: var(--ka-danger);
+  --tw-up-soft: var(--ka-danger-soft);
+  --tw-down: var(--ka-ok);
+  --tw-down-soft: var(--ka-ok-soft);
 }
 
 /* Market Convention Tokens (TW Red-Up/Green-Down vs US Green-Up/Red-Down) */
@@ -316,7 +303,7 @@
   border-radius: 50%;
   background: var(--accent);
   border: 2px solid var(--surface);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--ka-shadow-xs);
   cursor: pointer;
   transition: transform var(--transition-fast);
 }
@@ -333,7 +320,7 @@
   border-radius: 50%;
   background: var(--accent);
   border: 2px solid var(--surface);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--ka-shadow-xs);
   cursor: pointer;
 }
 
