@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- TODO: 更新頁面標題與 SEO 描述 -->
-  <title>新投資主題範本｜投資工具互動研究室</title>
+  <title>第 1 章：新投資主題範本｜投資工具互動研究室</title>
   <meta name="description" content="擴充新投資主題分頁的標準互動範本，已整合 Knowledge Atlas 統一框架、主題配色切換與金融數學引擎。">
   <script>try{var t=localStorage.getItem('ka-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';var m=localStorage.getItem('invest-guide-market');if(m==='us'||m==='tw')document.documentElement.dataset.market=m;}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,9 +18,10 @@
   <div id="ka-header-mount"></div>
 
   <main>
+    <!-- 複製此範本後，請將「第 1 章」與下方 1.1 中的「1」同步替換為目標章號 N -->
     <section class="ka-hero">
       <div class="ka-container">
-        <span class="ka-eyebrow">TOPIC TEMPLATE ・ NEW INSTRUMENT</span>
+        <span class="ka-eyebrow">第 1 章 · NEW INSTRUMENT</span>
         <!-- 每頁保持單一 <h1> -->
         <h1>新主題標題（例如：ETF 指數投資）</h1>
         <p class="ka-lead" style="margin-bottom: 1.15rem;">
@@ -36,9 +37,9 @@
     <div id="invest-market-bar-mount"></div>
 
     <!-- 模組 1：直覺運作原理動畫（Tier 1 .ka-* + KA.createPlaybackController） -->
-    <section class="ka-container" style="padding-top: var(--ka-space-8); padding-bottom: var(--ka-space-10);">
+    <section class="ka-container" id="sec-overview" style="padding-top: var(--ka-space-8); padding-bottom: var(--ka-space-10);">
       <div class="ka-section-head">
-        <span class="ka-eyebrow">01 / 核心運作機制（動畫圖解）</span>
+        <span class="ka-eyebrow">1.1 / 核心運作機制（動畫圖解）</span>
         <h2>動態原理解析</h2>
         <p>使用 <code>.ka-split</code>、<code>.ka-stage</code>、<code>.ka-range</code> 與 <code>KA.createPlaybackController()</code> 打造標準互動展示。</p>
       </div>

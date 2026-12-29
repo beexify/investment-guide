@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>選擇權（Options）互動圖解｜投資工具互動研究室</title>
+  <title>第 4 章：選擇權（Options）互動圖解｜投資工具互動研究室</title>
   <meta name="description" content="以 Black-Scholes 即時定價引擎展示選擇權買賣權與組合策略的非對稱損益曲線、60 天時間價值融冰動畫，以及四大希臘字母 Greeks 儀表板。">
   <script>try{var t=localStorage.getItem('ka-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';var m=localStorage.getItem('invest-guide-market');if(m==='us'||m==='tw')document.documentElement.dataset.market=m;}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,7 +70,7 @@
   <main>
     <section class="ka-hero">
       <div class="ka-container">
-        <span class="ka-eyebrow">04 / OPTIONS &amp; CONVEXITY</span>
+        <span class="ka-eyebrow">第 4 章 · OPTIONS &amp; CONVEXITY</span>
         <h1>選擇權（Options）：非線性損益、時間流逝與 Greeks</h1>
         <p class="ka-lead" style="margin-bottom: 1.15rem;">
           選擇權把市場切分成「買方（支付權利金，虧損鎖定、獲利可無限或極高）」與「賣方（先收權利金，享有時間流逝優勢但須繳保證金承擔波動風險）」，是少數能精準塑形非對稱損益的金融工具。
@@ -85,11 +85,11 @@
     <div id="invest-market-bar-mount"></div>
 
     <!-- Module 1 & 2: Strategy Payoff & Black-Scholes Time Decay -->
-    <section class="module-section">
+    <section class="module-section" id="sec-payoff-theta">
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-step">01 / 動態損益圖與時間價值融冰</span>
+            <span class="section-step">4.1 / 動態損益圖與時間價值融冰</span>
             <h2>策略損益曲線 × Black-Scholes 時間價值動畫</h2>
             <p class="section-desc">虛線為「到期日最終損益折線」，實線為「當下 T+0 理論損益曲線」。按下「播放時間流逝（60 天 → 0 天）」，親眼看見時間價值（Time Value）如何隨著逼近到期日而加速蒸發、使實線逐步塌陷貼合虛線！</p>
           </div>
@@ -180,11 +180,11 @@
     </section>
 
     <!-- Module 3: Four Greeks Live Dashboard -->
-    <section class="module-section">
+    <section class="module-section" id="sec-greeks">
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-step">02 / 進階儀表板：拆解價格敏感度</span>
+            <span class="section-step">4.2 / 進階儀表板：拆解價格敏感度</span>
             <h2>四大希臘字母（Greeks）即時互動儀表</h2>
             <p class="section-desc">選擇權價格不只是跟著股價動，還同時受到加速率、時間流逝與市場恐慌波動（IV）牽動。調整上方滑桿或播放時間流逝時，以下四項指標會同步跳動。</p>
           </div>
@@ -231,11 +231,11 @@
     </section>
 
     <!-- Module 4: Buyer vs Seller & Strategy Summary -->
-    <section class="module-section">
+    <section class="module-section" id="sec-buyer-vs-seller">
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-step">03 / 實戰風控對照</span>
+            <span class="section-step">4.3 / 實戰風控對照</span>
             <h2>選擇權買方 vs 賣方核心結構對照</h2>
           </div>
         </div>

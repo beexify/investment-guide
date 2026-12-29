@@ -288,27 +288,27 @@
 
         <div class="path-strip">
           <a class="path-step" href="./topics/stocks/index.html">
-            <span class="path-num">STEP 01</span>
+            <span class="path-num">第 1 章</span>
             <span class="path-name">股票（Stocks）</span>
             <p class="path-note">建立報價撮合、長期複利雪球與 EPS × P/E 估值觀念。</p>
           </a>
           <a class="path-step" href="./topics/bonds/index.html">
-            <span class="path-num">STEP 02</span>
+            <span class="path-num">第 2 章</span>
             <span class="path-name">債券（Bonds）</span>
             <p class="path-note">理解固定票息、利率與債價反向關係，以及長短債存續期間。</p>
           </a>
           <a class="path-step" href="./topics/futures/index.html">
-            <span class="path-num">STEP 03</span>
+            <span class="path-num">第 3 章</span>
             <span class="path-name">期貨（Futures）</span>
             <p class="path-note">認識每日洗價制度、高槓桿保證金風險指標與斷頭風險邊界。</p>
           </a>
           <a class="path-step" href="./topics/options/index.html">
-            <span class="path-num">STEP 04</span>
+            <span class="path-num">第 4 章</span>
             <span class="path-name">選擇權（Options）</span>
             <p class="path-note">掌握非對稱損益曲線、時間價值耗損（Theta）與波動率效應。</p>
           </a>
           <a class="path-step" href="./sandbox/index.html">
-            <span class="path-num">STEP 05</span>
+            <span class="path-num">第 5 章</span>
             <span class="path-name">跨商品總經沙盒</span>
             <p class="path-note">同額本金面對升息、閃崩、橫盤與降息，親眼看四種資產的表現差距。</p>
           </a>
@@ -742,10 +742,12 @@
 
       function renderTopicCards() {
         var liveGrid = document.getElementById('live-topic-grid');
-        var list = catalog.getLiveTopics().filter(function (t) {
+        var allLive = catalog.getLiveTopics();
+        var list = allLive.filter(function (t) {
           return activeFilter === 'all' || t.category === activeFilter;
         });
         liveGrid.innerHTML = list.map(function (t) {
+          var ch = allLive.indexOf(t) + 1;
           var pills = (t.tags || []).map(function (tg) {
             return '<span class="mini-pill">' + tg + '</span>';
           }).join('');
@@ -753,10 +755,10 @@
             '<a class="topic-card" href="./' + t.path + '">' +
               '<div>' +
                 '<div class="topic-card-top">' +
-                  '<span class="topic-badge">' + t.enTitle + '</span>' +
+                  '<span class="topic-badge">第 ' + ch + ' 章 · ' + t.enTitle + '</span>' +
                   '<span class="muted-text num" style="font-size:0.78rem;">' + t.leverageLabel + '</span>' +
                 '</div>' +
-                '<h3>' + t.title + '</h3>' +
+                '<h3>' + ch + '. ' + t.title + '</h3>' +
                 '<p>' + t.summary + '</p>' +
               '</div>' +
               '<div>' +
